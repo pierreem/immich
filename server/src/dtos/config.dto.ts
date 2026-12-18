@@ -477,6 +477,15 @@ const AdminConfigSchemaWithVisibility = z
     user: z
       .object({ deleteDelay: z.int().min(1).describe('Delete delay').meta({ visibility: User }) })
       .meta({ id: 'AdminConfigUserDto' }),
+    telegram: z
+      .object({
+        enabled: configBool.describe('Enabled'),
+        botToken: z.string().describe('Telegram bot token'),
+        apiUrl: emptyOrUrl('Telegram Bot API URL must be an empty string or a valid URL').describe(
+          'Telegram Bot API URL, empty for the official API',
+        ),
+      })
+      .meta({ id: 'AdminConfigTelegramDto' }),
   })
   .describe('Configuration properties that are visible to the admin')
   .meta({ id: 'AdminConfigDto' });
@@ -835,6 +844,11 @@ export const defaults = Object.freeze<SystemConfig>({
     tokenEndpointAuthMethod: OAuthTokenEndpointAuthMethod.ClientSecretPost,
     timeout: 30_000,
     allowInsecureRequests: false,
+  },
+  telegram: {
+    enabled: false,
+    botToken: '',
+    apiUrl: '',
   },
   passkey: {
     enabled: true,

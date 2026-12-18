@@ -27,7 +27,16 @@ import {
 } from 'src/dtos/auth.dto.js';
 import { SystemConfig, defaults } from 'src/dtos/config.dto.js';
 import { UserAdminResponseDto, mapUserAdmin } from 'src/dtos/user.dto.js';
-import { AuthChallengeType, AuthType, ImmichCookie, ImmichHeader, ImmichQuery, JobName, Permission } from 'src/enum.js';
+import {
+  AuthChallengeType,
+  AuthType,
+  ImmichCookie,
+  ImmichHeader,
+  ImmichQuery,
+  JobName,
+  Permission,
+  SystemMetadataKey,
+} from 'src/enum.js';
 import { OAuthConfig, OAuthRawProfile } from 'src/repositories/oauth.repository.js';
 import { Resource } from 'src/resource-paths.js';
 import { BaseService } from 'src/services/base.service.js';
@@ -60,6 +69,9 @@ export type ValidateRequest = {
     method?: string;
   };
 };
+
+const isTelegramIssuer = (issuerUrl: string) =>
+  URL.canParse(issuerUrl) && new URL(issuerUrl).hostname === 'oauth.telegram.org';
 
 @Injectable()
 export class AuthService extends BaseService {
@@ -402,29 +414,34 @@ export class AuthService extends BaseService {
     if (user) {
       user = await this.syncOAuthClaims(user, profile, oauth);
     } else {
-      if (!autoRegister) {
+      const isTelegramInvitation = await this.consumeTelegramInvitation(oauth, profile.id);
+      if (!autoRegister && !isTelegramInvitation) {
         this.logger.warn(
           `Unable to register ${profile.sub}/${profile.email || '(no email)'}. User does not exist and auto registering is disabled. To enable set OAuth Auto Register to true in admin settings.`,
         );
         throw new BadRequestException('OAuth authentication failed');
       }
 
-      if (!profile.email) {
+      const email = profile.email || (isTelegramInvitation ? `tg${profile.id}@telegram.invalid` : undefined);
+      if (!email) {
         throw new BadRequestException('OAuth profile does not have an email address');
       }
 
-      this.logger.log(`Registering new user: ${profile.sub}/${profile.email}`);
+      this.logger.log(`Registering new user: ${profile.sub}/${email}`);
 
       user = await this.createUser({
         name:
           profile.name ||
           `${profile.given_name || ''} ${profile.family_name || ''}`.trim() ||
           profile.preferred_username ||
-          profile.email,
-        email: profile.email,
+          email,
+        email,
         oauthId: profile.sub,
-        quotaSizeInBytes:
-          profile.immich_quota_bytes === undefined ? profile.defaults.immich_quota_bytes : profile.immich_quota_bytes,
+        quotaSizeInBytes: isTelegramInvitation
+          ? null
+          : profile.immich_quota_bytes === undefined
+            ? profile.defaults.immich_quota_bytes
+            : profile.immich_quota_bytes,
         storageLabel: profile.immich_storage_label ?? null,
         isAdmin,
       });
@@ -433,6 +450,8 @@ export class AuthService extends BaseService {
     if (!user.profileImagePath && profile.picture) {
       await this.syncProfilePicture(user, profile.picture);
     }
+
+    await this.rememberTelegramUser(oauth, profile.id, user.id);
 
     return this.createLoginResponse(user, loginDetails, oauthSid, oauthBearerToken);
   }
@@ -450,11 +469,13 @@ export class AuthService extends BaseService {
         Buffer.from(data),
       );
 
-      await this.userRepository.update(user.id, { profileImagePath, profileChangedAt: new Date() });
+      const updatedUser = await this.userRepository.update(user.id, { profileImagePath, profileChangedAt: new Date() });
 
       if (oldPath) {
         await this.jobRepository.queue({ name: JobName.FileDelete, data: { files: [oldPath] } });
       }
+
+      return updatedUser;
     } catch (error: Error | any) {
       this.logger.warn(`Unable to sync oauth profile picture: ${error}\n${error?.stack}`);
     }
@@ -478,7 +499,7 @@ export class AuthService extends BaseService {
       expectedState,
       codeVerifier,
     );
-    const { sub: oauthId } = this.parseOAuthClaims(rawProfile, oauth);
+    const { sub: oauthId, picture, id: telegramId } = this.parseOAuthClaims(rawProfile, oauth);
     const duplicate = await this.userRepository.getByOAuthId(oauthId);
     if (duplicate && duplicate.id !== auth.user.id) {
       this.logger.warn(`OAuth link account failed: sub is already linked to another user (${duplicate.email}).`);
@@ -492,9 +513,59 @@ export class AuthService extends BaseService {
       });
     }
 
-    const user = await this.userRepository.update(auth.user.id, { oauthId });
+    let user = await this.userRepository.update(auth.user.id, { oauthId });
+    if (!user.profileImagePath && picture) {
+      user = (await this.syncProfilePicture(user, picture)) ?? user;
+    }
+
+    await this.rememberTelegramUser(oauth, telegramId, user.id);
+
     this.resourceRepository.send({ userIds: [auth.user.id], changed: [Resource.myUser()] });
     return mapUserAdmin(user);
+  }
+
+  private async rememberTelegramUser(oauth: OAuthConfig, telegramId: string | undefined, userId: string) {
+    if (!telegramId || !isTelegramIssuer(oauth.issuerUrl)) {
+      return;
+    }
+
+    const telegramUsers = (await this.systemMetadataRepository.get(SystemMetadataKey.TelegramUsers)) ?? {};
+    if (telegramUsers[telegramId] === userId) {
+      return;
+    }
+
+    await this.systemMetadataRepository.set(SystemMetadataKey.TelegramUsers, {
+      ...telegramUsers,
+      [telegramId]: userId,
+    });
+  }
+
+  private async consumeTelegramInvitation(oauth: OAuthConfig, telegramId: string | undefined) {
+    if (!telegramId || !isTelegramIssuer(oauth.issuerUrl)) {
+      return false;
+    }
+
+    const invitations = await this.systemMetadataRepository.get(SystemMetadataKey.TelegramInvitations);
+    const invitation = invitations?.[telegramId];
+    if (!invitations || !invitation) {
+      return false;
+    }
+
+    const { [telegramId]: _, ...others } = invitations;
+    await this.systemMetadataRepository.set(SystemMetadataKey.TelegramInvitations, others);
+    return new Date(invitation.expiresAt).getTime() > Date.now();
+  }
+
+  private async forgetTelegramUser(userId: string) {
+    const telegramUsers = await this.systemMetadataRepository.get(SystemMetadataKey.TelegramUsers);
+    if (!telegramUsers || !Object.values(telegramUsers).includes(userId)) {
+      return;
+    }
+
+    await this.systemMetadataRepository.set(
+      SystemMetadataKey.TelegramUsers,
+      Object.fromEntries(Object.entries(telegramUsers).filter(([, linkedUserId]) => linkedUserId !== userId)),
+    );
   }
 
   async unlink(auth: AuthDto): Promise<UserAdminResponseDto> {
@@ -503,6 +574,7 @@ export class AuthService extends BaseService {
     }
 
     const user = await this.userRepository.update(auth.user.id, { oauthId: null });
+    await this.forgetTelegramUser(auth.user.id);
     this.resourceRepository.send({ userIds: [auth.user.id], changed: [Resource.myUser()] });
     return mapUserAdmin(user);
   }

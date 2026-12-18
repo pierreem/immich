@@ -32,6 +32,9 @@ const dto = {
   password: 'password',
 };
 
+const telegramProfile = () =>
+  OAuthProfileFactory.create({ email: undefined, email_verified: undefined, id: '123456789', name: 'Alice' });
+
 describe(AuthService.name, () => {
   let sut: AuthService;
   let mocks: ServiceMocks;
@@ -798,6 +801,13 @@ describe(AuthService.name, () => {
     });
   });
 
+  const callback = () =>
+    sut.callback(
+      { url: 'http://immich/auth/login?code=abc123', state: 'xyz789', codeVerifier: 'foo' },
+      {},
+      loginDetails,
+    );
+
   describe('callback', () => {
     it('should throw an error if OAuth is not enabled', async () => {
       await expect(
@@ -1204,6 +1214,62 @@ describe(AuthService.name, () => {
       expect(mocks.oauth.getProfilePicture).not.toHaveBeenCalled();
     });
 
+    describe('Telegram invitations', () => {
+      const telegramConfig = {
+        oauth: { enabled: true, autoRegister: false, issuerUrl: 'https://oauth.telegram.org', buttonText: 'Telegram' },
+      };
+      const setup = (invitations: Record<string, { chatId: string; expiresAt: string }>) => {
+        mocks.systemMetadata.get.mockImplementation((key) =>
+          Promise.resolve(
+            (key === SystemMetadataKey.TelegramInvitations
+              ? invitations
+              : key === SystemMetadataKey.SystemConfig
+                ? telegramConfig
+                : undefined) as any,
+          ),
+        );
+        mocks.oauth.getProfileAndOAuthSid.mockResolvedValue({ rawProfile: telegramProfile() });
+        mocks.user.getByOAuthId.mockResolvedValue(void 0);
+        mocks.user.getByEmail.mockResolvedValue(void 0);
+        mocks.user.getAdmin.mockResolvedValue(UserFactory.create({ isAdmin: true }));
+        mocks.user.create.mockResolvedValue(UserFactory.create({ oauthId: 'oauth-id' }));
+        mocks.session.create.mockResolvedValue(SessionFactory.create());
+      };
+
+      it('should register an invited Telegram user without email and consume the invitation', async () => {
+        const expiresAt = new Date(Date.now() + 60_000).toISOString();
+        setup({ '123456789': { chatId: '-100', expiresAt }, '42': { chatId: '-100', expiresAt } });
+
+        await callback();
+
+        expect(mocks.user.create).toHaveBeenCalledWith(
+          expect.objectContaining({
+            email: 'tg123456789@telegram.invalid',
+            name: 'Alice',
+            quotaSizeInBytes: null,
+            isAdmin: false,
+          }),
+        );
+        expect(mocks.systemMetadata.set).toHaveBeenCalledWith(SystemMetadataKey.TelegramInvitations, {
+          '42': { chatId: '-100', expiresAt },
+        });
+      });
+
+      it('should refuse a Telegram user without invitation', async () => {
+        setup({});
+
+        await expect(callback()).rejects.toBeInstanceOf(BadRequestException);
+        expect(mocks.user.create).not.toHaveBeenCalled();
+      });
+
+      it('should refuse an expired Telegram invitation', async () => {
+        setup({ '123456789': { chatId: '-100', expiresAt: new Date(Date.now() - 1000).toISOString() } });
+
+        await expect(callback()).rejects.toBeInstanceOf(BadRequestException);
+        expect(mocks.user.create).not.toHaveBeenCalled();
+      });
+    });
+
     it('should only allow "admin" and "user" for the role claim', async () => {
       mocks.systemMetadata.get.mockResolvedValue(systemConfigStub.oauthWithAutoRegister);
       mocks.oauth.getProfileAndOAuthSid.mockResolvedValue({
@@ -1596,6 +1662,49 @@ describe(AuthService.name, () => {
       );
 
       expect(mocks.user.update).toHaveBeenCalledWith(auth.user.id, { oauthId: rawProfile.sub });
+    });
+
+    it('should sync the profile picture when linking an account', async () => {
+      const fileId = newUuid();
+      const user = UserFactory.create();
+      const auth = AuthFactory.from(user).apiKey({ permissions: [] }).build();
+      const rawProfile = OAuthProfileFactory.create({ picture: 'https://auth.immich.cloud/profiles/1.jpg' });
+
+      mocks.systemMetadata.get.mockResolvedValue(systemConfigStub.enabled);
+      mocks.oauth.getProfileAndOAuthSid.mockResolvedValue({ rawProfile });
+      mocks.crypto.randomUUID.mockReturnValue(fileId);
+      mocks.oauth.getProfilePicture.mockResolvedValue(new Uint8Array([1, 2, 3, 4, 5]).buffer);
+      mocks.user.update.mockResolvedValue(user);
+
+      await sut.link(
+        auth,
+        { url: 'http://immich/user-settings?code=abc123', state: 'xyz789', codeVerifier: 'foo' },
+        {},
+      );
+
+      expect(mocks.oauth.getProfilePicture).toHaveBeenCalledWith(rawProfile.picture);
+      expect(mocks.user.update).toHaveBeenCalledWith(user.id, {
+        profileImagePath: expect.stringContaining(`/data/profile/${user.id}/${fileId}.webp`),
+        profileChangedAt: expect.any(Date),
+      });
+    });
+
+    it('should not sync the profile picture when linking an account that already has one', async () => {
+      const user = UserFactory.create({ profileImagePath: '/data/profile/existing.webp' });
+      const auth = AuthFactory.from(user).apiKey({ permissions: [] }).build();
+      const rawProfile = OAuthProfileFactory.create({ picture: 'https://auth.immich.cloud/profiles/1.jpg' });
+
+      mocks.systemMetadata.get.mockResolvedValue(systemConfigStub.enabled);
+      mocks.oauth.getProfileAndOAuthSid.mockResolvedValue({ rawProfile });
+      mocks.user.update.mockResolvedValue(user);
+
+      await sut.link(
+        auth,
+        { url: 'http://immich/user-settings?code=abc123', state: 'xyz789', codeVerifier: 'foo' },
+        {},
+      );
+
+      expect(mocks.oauth.getProfilePicture).not.toHaveBeenCalled();
     });
 
     it('should link an account and update the session with the oauthSid', async () => {

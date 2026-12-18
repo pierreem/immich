@@ -61,6 +61,7 @@ import { SyncCheckpointRepository } from 'src/repositories/sync-checkpoint.repos
 import { SyncRepository } from 'src/repositories/sync.repository.js';
 import { SystemMetadataRepository } from 'src/repositories/system-metadata.repository.js';
 import { TagRepository } from 'src/repositories/tag.repository.js';
+import { TelegramRepository } from 'src/repositories/telegram.repository.js';
 import { TelemetryRepository } from 'src/repositories/telemetry.repository.js';
 import { TrashRepository } from 'src/repositories/trash.repository.js';
 import { UserRepository } from 'src/repositories/user.repository.js';
@@ -138,6 +139,7 @@ export const BASE_SERVICE_DEPENDENCIES = [
   SyncCheckpointRepository,
   SystemMetadataRepository,
   TagRepository,
+  TelegramRepository,
   TelemetryRepository,
   TrashRepository,
   UserRepository,
@@ -208,6 +210,7 @@ export class BaseService {
     protected syncCheckpointRepository: SyncCheckpointRepository,
     protected systemMetadataRepository: SystemMetadataRepository,
     protected tagRepository: TagRepository,
+    protected telegramRepository: TelegramRepository,
     protected telemetryRepository: TelemetryRepository,
     protected trashRepository: TrashRepository,
     protected userRepository: UserRepository,
@@ -287,6 +290,7 @@ export class BaseService {
       ctx.syncCheckpointRepository,
       ctx.systemMetadataRepository,
       ctx.tagRepository,
+      ctx.telegramRepository,
       ctx.telemetryRepository,
       ctx.trashRepository,
       ctx.userRepository,

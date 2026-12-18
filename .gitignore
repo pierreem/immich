@@ -29,3 +29,8 @@ vite.config.js.timestamp-*
 *.tsbuildinfo
 *.tsbuildInfo
 misc/release/notes.md
+
+# Local fork task list
+/todo.md
+/guerton-logo.png
+/guerton-logo.svg

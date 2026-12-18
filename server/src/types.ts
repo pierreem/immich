@@ -528,7 +528,20 @@ export interface SystemMetadata extends Record<SystemMetadataKey, Record<string,
   [SystemMetadataKey.VersionCheckState]: VersionCheckMetadata;
   [SystemMetadataKey.MemoriesState]: MemoriesState;
   [SystemMetadataKey.IntegrityChecksumCheckpoint]: { date?: string };
+  [SystemMetadataKey.TelegramUsers]: Record<string, string>;
+  [SystemMetadataKey.TelegramChats]: Record<string, TelegramChatState>;
+  [SystemMetadataKey.TelegramInvitedChats]: Record<string, TelegramInvitedChat>;
+  [SystemMetadataKey.TelegramInvitations]: Record<string, TelegramInvitation>;
 }
+
+export type TelegramInvitedChat = { invitedBy: string; title: string };
+export type TelegramInvitation = { chatId: string; expiresAt: string };
+export type TelegramChatState = {
+  albumId: string;
+  ownerId: string;
+  autosave: boolean;
+  sharedUserIds: string[];
+};
 
 export type UserPreferences = {
   albums: {

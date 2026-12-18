@@ -251,6 +251,11 @@ const updatedConfig = Object.freeze<SystemConfig>({
   user: {
     deleteDelay: 15,
   },
+  telegram: {
+    enabled: false,
+    botToken: '',
+    apiUrl: '',
+  },
   notifications: {
     smtp: {
       enabled: false,

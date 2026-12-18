@@ -99,7 +99,8 @@ export class OAuthRepository {
 
       let rawProfile: OAuthRawProfile;
       const tokenClaims = tokens.claims();
-      if (tokenClaims && 'email' in tokenClaims) {
+      const hasUserInfoEndpoint = !!client.serverMetadata().userinfo_endpoint;
+      if (tokenClaims && ('email' in tokenClaims || !hasUserInfoEndpoint)) {
         this.logger.debug('Using ID token claims instead of userinfo endpoint');
         rawProfile = tokenClaims;
       } else {

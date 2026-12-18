@@ -19833,7 +19833,7 @@
     "contact": {},
     "description": "Immich API",
     "title": "Immich",
-    "version": "4.0.0-rc.0"
+    "version": "4.0.0-rc.0.spe5"
   },
   "tags": [
     {
@@ -20300,6 +20300,9 @@
           "storageTemplate": {
             "$ref": "#/components/schemas/AdminConfigStorageTemplateDto"
           },
+          "telegram": {
+            "$ref": "#/components/schemas/AdminConfigTelegramDto"
+          },
           "templates": {
             "$ref": "#/components/schemas/AdminConfigTemplatesDto"
           },
@@ -20336,6 +20339,7 @@
           "reverseGeocoding",
           "server",
           "storageTemplate",
+          "telegram",
           "templates",
           "theme",
           "trash",
@@ -21425,6 +21429,28 @@
           "enabled",
           "hashVerificationEnabled",
           "template"
+        ],
+        "type": "object"
+      },
+      "AdminConfigTelegramDto": {
+        "properties": {
+          "apiUrl": {
+            "description": "Telegram Bot API URL, empty for the official API",
+            "type": "string"
+          },
+          "botToken": {
+            "description": "Telegram bot token",
+            "type": "string"
+          },
+          "enabled": {
+            "description": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "apiUrl",
+          "botToken",
+          "enabled"
         ],
         "type": "object"
       },

@@ -1,6 +1,6 @@
 /**
  * Immich
- * 4.0.0-rc.0
+ * 4.0.0-rc.0.spe5
  * DO NOT MODIFY - This file has been generated using oazapfts.
  * See https://www.npmjs.com/package/oazapfts
  */
@@ -408,6 +408,14 @@ export type AdminConfigStorageTemplateDto = {
     /** Template */
     template: string;
 };
+export type AdminConfigTelegramDto = {
+    /** Telegram Bot API URL, empty for the official API */
+    apiUrl: string;
+    /** Telegram bot token */
+    botToken: string;
+    /** Enabled */
+    enabled: boolean;
+};
 export type AdminConfigTemplateEmailsDto = {
     /** Album invite template */
     albumInviteTemplate: string;
@@ -465,6 +473,7 @@ export type AdminConfigDto = {
     reverseGeocoding: AdminConfigReverseGeocodingDto;
     server: AdminConfigServerDto;
     storageTemplate: AdminConfigStorageTemplateDto;
+    telegram: AdminConfigTelegramDto;
     templates: AdminConfigTemplatesDto;
     theme: AdminConfigThemeDto;
     trash: AdminConfigTrashDto;

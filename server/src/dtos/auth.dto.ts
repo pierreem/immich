@@ -57,6 +57,7 @@ export const OAuthProfileSchema = z.object({
     immich_quota_bytes: quotaSizeInBytesSchema,
   }),
   sub: z.string(),
+  id: z.coerce.string().optional().catch(undefined),
   email: z.string().trim().toLowerCase().optional().catch(undefined),
   email_verified: z.coerce.boolean().optional().catch(undefined),
   name: z.string().trim().optional().catch(undefined),

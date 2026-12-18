@@ -408,6 +408,10 @@ export enum SystemMetadataKey {
   VersionCheckState = 'version-check-state',
   License = 'license',
   IntegrityChecksumCheckpoint = 'integrity-checksum-checkpoint',
+  TelegramUsers = 'telegram-users',
+  TelegramChats = 'telegram-chats',
+  TelegramInvitedChats = 'telegram-invited-chats',
+  TelegramInvitations = 'telegram-invitations',
 }
 
 export enum UserMetadataKey {

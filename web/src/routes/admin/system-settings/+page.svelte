@@ -22,6 +22,7 @@
     mdiMapMarkerOutline,
     mdiPaletteOutline,
     mdiRobotOutline,
+    mdiSend,
     mdiServerOutline,
     mdiSync,
     mdiTrashCanOutline,
@@ -46,6 +47,7 @@
   import NightlyTasksSettings from './NightlyTasksSettings.svelte';
   import NotificationSettings from './NotificationSettings.svelte';
   import ServerSettings from './ServerSettings.svelte';
+  import TelegramSettings from './TelegramSettings.svelte';
   import ThemeSettings from './ThemeSettings.svelte';
   import TrashSettings from './TrashSettings.svelte';
   import UserSettings from './UserSettings.svelte';
@@ -163,6 +165,13 @@
       subtitle: $t('admin.storage_template_settings_description'),
       key: 'storage-template',
       icon: mdiFolderOutline,
+    },
+    {
+      component: TelegramSettings,
+      title: $t('admin.telegram_settings'),
+      subtitle: $t('admin.telegram_settings_description'),
+      key: 'telegram',
+      icon: mdiSend,
     },
     {
       component: ThemeSettings,
