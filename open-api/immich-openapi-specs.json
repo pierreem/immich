@@ -7644,6 +7644,288 @@
         "x-immich-state": "Stable"
       }
     },
+    "/google-photos-import": {
+      "delete": {
+        "description": "Delete the uploaded Google Takeout archives and forget the last import.",
+        "operationId": "resetGooglePhotosImport",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Reset the Google Photos import",
+        "tags": [
+          "Google Photos import"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4"
+          }
+        ],
+        "x-immich-permission": "asset.upload"
+      },
+      "get": {
+        "description": "Retrieve the uploaded Google Takeout archives and the progress of the import.",
+        "operationId": "getGooglePhotosImport",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GooglePhotosImportResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Retrieve the Google Photos import",
+        "tags": [
+          "Google Photos import"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4"
+          }
+        ],
+        "x-immich-permission": "asset.upload"
+      }
+    },
+    "/google-photos-import/files": {
+      "post": {
+        "description": "Declare a Google Takeout archive before uploading its content in chunks.",
+        "operationId": "addGooglePhotosImportFile",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GooglePhotosImportFileCreateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GooglePhotosImportFileDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Add a Google Takeout archive",
+        "tags": [
+          "Google Photos import"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4"
+          }
+        ],
+        "x-immich-permission": "asset.upload"
+      }
+    },
+    "/google-photos-import/files/{id}": {
+      "delete": {
+        "description": "Remove an uploaded Google Takeout archive before the import starts.",
+        "operationId": "removeGooglePhotosImportFile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Remove a Google Takeout archive",
+        "tags": [
+          "Google Photos import"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4"
+          }
+        ],
+        "x-immich-permission": "asset.upload"
+      },
+      "put": {
+        "description": "Append the request body to the archive at the given offset, which must match the bytes received so far.",
+        "operationId": "uploadGooglePhotosImportChunk",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Byte offset of this chunk in the file",
+            "in": "query",
+            "name": "offset",
+            "required": true,
+            "schema": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GooglePhotosImportFileDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Upload a chunk of a Google Takeout archive",
+        "tags": [
+          "Google Photos import"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4"
+          }
+        ],
+        "x-immich-permission": "asset.upload"
+      }
+    },
+    "/google-photos-import/start": {
+      "post": {
+        "description": "Import the photos, videos and albums of the uploaded Google Takeout archives into the library.",
+        "operationId": "startGooglePhotosImport",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GooglePhotosImportResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Start the Google Photos import",
+        "tags": [
+          "Google Photos import"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4"
+          }
+        ],
+        "x-immich-permission": "asset.upload"
+      }
+    },
     "/jobs": {
       "get": {
         "deprecated": true,
@@ -19833,7 +20115,7 @@
     "contact": {},
     "description": "Immich API",
     "title": "Immich",
-    "version": "4.0.0-rc.0.spe5"
+    "version": "4.0.0-spe12"
   },
   "tags": [
     {
@@ -19915,6 +20197,10 @@
     {
       "description": "Maintenance mode allows you to put Immich in a read-only state to perform various operations.",
       "name": "Maintenance (admin)"
+    },
+    {
+      "description": "Endpoints to upload Google Takeout archives and import their photos, videos and albums into the user library.",
+      "name": "Google Photos import"
     },
     {
       "description": "Map endpoints include supplemental functionality related to geolocation, such as reverse geocoding and retrieving map markers for assets with geolocation data.",
@@ -24721,6 +25007,141 @@
         },
         "type": "object"
       },
+      "GooglePhotosImportCountsDto": {
+        "properties": {
+          "duplicates": {
+            "description": "Photos and videos skipped because they are already in the library",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "errors": {
+            "description": "Photos and videos that could not be imported",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "found": {
+            "description": "Photos and videos found in the archives",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "uploaded": {
+            "description": "Photos and videos added to the library",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "duplicates",
+          "errors",
+          "found",
+          "uploaded"
+        ],
+        "type": "object"
+      },
+      "GooglePhotosImportFileCreateDto": {
+        "properties": {
+          "name": {
+            "description": "Original file name of the Google Takeout archive",
+            "minLength": 1,
+            "pattern": "\\.zip$",
+            "type": "string"
+          },
+          "size": {
+            "description": "File size in bytes",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "size"
+        ],
+        "type": "object"
+      },
+      "GooglePhotosImportFileDto": {
+        "properties": {
+          "id": {
+            "description": "File ID",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          },
+          "name": {
+            "description": "Original file name",
+            "type": "string"
+          },
+          "size": {
+            "description": "File size in bytes",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "uploaded": {
+            "description": "Number of bytes already received by the server",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "size",
+          "uploaded"
+        ],
+        "type": "object"
+      },
+      "GooglePhotosImportResponseDto": {
+        "properties": {
+          "error": {
+            "description": "Error message of a failed import",
+            "type": "string"
+          },
+          "files": {
+            "description": "Uploaded Google Takeout archives",
+            "items": {
+              "$ref": "#/components/schemas/GooglePhotosImportFileDto"
+            },
+            "type": "array"
+          },
+          "finishedAt": {
+            "description": "When the import finished",
+            "type": "string"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/GooglePhotosImportCountsDto",
+            "description": "Import progress"
+          },
+          "startedAt": {
+            "description": "When the import started",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/GooglePhotosImportStatus"
+          }
+        },
+        "required": [
+          "files",
+          "status"
+        ],
+        "type": "object"
+      },
+      "GooglePhotosImportStatus": {
+        "description": "Google Photos import status",
+        "enum": [
+          "pending",
+          "queued",
+          "running",
+          "completed",
+          "failed"
+        ],
+        "type": "string"
+      },
       "HlsVideoResolution": {
         "description": "HLS video resolution",
         "enum": [
@@ -24950,6 +25371,7 @@
           "SessionCleanup",
           "SendMail",
           "SendApprise",
+          "GooglePhotosImport",
           "SidecarQueueAll",
           "SidecarCheck",
           "SidecarWrite",

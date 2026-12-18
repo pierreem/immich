@@ -1,6 +1,6 @@
 /**
  * Immich
- * 4.0.0-rc.0.spe5
+ * 4.0.0-spe12
  * DO NOT MODIFY - This file has been generated using oazapfts.
  * See https://www.npmjs.com/package/oazapfts
  */
@@ -1910,6 +1910,45 @@ export type AssetFaceDeleteDto = {
 export type FaceDto = {
     /** Face ID */
     id: string;
+};
+export type GooglePhotosImportFileDto = {
+    /** File ID */
+    id: string;
+    /** Original file name */
+    name: string;
+    /** File size in bytes */
+    size: number;
+    /** Number of bytes already received by the server */
+    uploaded: number;
+};
+export type GooglePhotosImportCountsDto = {
+    /** Photos and videos skipped because they are already in the library */
+    duplicates: number;
+    /** Photos and videos that could not be imported */
+    errors: number;
+    /** Photos and videos found in the archives */
+    found: number;
+    /** Photos and videos added to the library */
+    uploaded: number;
+};
+export type GooglePhotosImportResponseDto = {
+    /** Error message of a failed import */
+    error?: string;
+    /** Uploaded Google Takeout archives */
+    files: GooglePhotosImportFileDto[];
+    /** When the import finished */
+    finishedAt?: string;
+    /** Import progress */
+    progress?: GooglePhotosImportCountsDto;
+    /** When the import started */
+    startedAt?: string;
+    status: GooglePhotosImportStatus;
+};
+export type GooglePhotosImportFileCreateDto = {
+    /** Original file name of the Google Takeout archive */
+    name: string;
+    /** File size in bytes */
+    size: number;
 };
 export type QueueStatisticsDto = {
     /** Number of active jobs */
@@ -5912,6 +5951,83 @@ export function reassignFacesById({ id, faceDto }: {
     })));
 }
 /**
+ * Reset the Google Photos import
+ */
+export function resetGooglePhotosImport(opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchText("/google-photos-import", {
+        ...opts,
+        method: "DELETE"
+    }));
+}
+/**
+ * Retrieve the Google Photos import
+ */
+export function getGooglePhotosImport(opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: GooglePhotosImportResponseDto;
+    }>("/google-photos-import", {
+        ...opts
+    }));
+}
+/**
+ * Add a Google Takeout archive
+ */
+export function addGooglePhotosImportFile({ googlePhotosImportFileCreateDto }: {
+    googlePhotosImportFileCreateDto: GooglePhotosImportFileCreateDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 201;
+        data: GooglePhotosImportFileDto;
+    }>("/google-photos-import/files", oazapfts.json({
+        ...opts,
+        method: "POST",
+        body: googlePhotosImportFileCreateDto
+    })));
+}
+/**
+ * Remove a Google Takeout archive
+ */
+export function removeGooglePhotosImportFile({ id }: {
+    id: string;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchText(`/google-photos-import/files/${encodeURIComponent(id)}`, {
+        ...opts,
+        method: "DELETE"
+    }));
+}
+/**
+ * Upload a chunk of a Google Takeout archive
+ */
+export function uploadGooglePhotosImportChunk({ id, offset, body }: {
+    id: string;
+    offset: number;
+    body: Blob;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: GooglePhotosImportFileDto;
+    }>(`/google-photos-import/files/${encodeURIComponent(id)}${QS.query(QS.explode({
+        offset
+    }))}`, {
+        ...opts,
+        method: "PUT",
+        body
+    }));
+}
+/**
+ * Start the Google Photos import
+ */
+export function startGooglePhotosImport(opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 201;
+        data: GooglePhotosImportResponseDto;
+    }>("/google-photos-import/start", {
+        ...opts,
+        method: "POST"
+    }));
+}
+/**
  * Retrieve queue counts and status
  */
 export function getQueuesLegacy(opts?: Oazapfts.RequestOpts) {
@@ -9003,6 +9119,13 @@ export enum SourceType {
     Exif = "exif",
     Manual = "manual"
 }
+export enum GooglePhotosImportStatus {
+    Pending = "pending",
+    Queued = "queued",
+    Running = "running",
+    Completed = "completed",
+    Failed = "failed"
+}
 export enum ManualJobName {
     PersonCleanup = "person-cleanup",
     TagCleanup = "tag-cleanup",
@@ -9131,6 +9254,7 @@ export enum JobName {
     SessionCleanup = "SessionCleanup",
     SendMail = "SendMail",
     SendApprise = "SendApprise",
+    GooglePhotosImport = "GooglePhotosImport",
     SidecarQueueAll = "SidecarQueueAll",
     SidecarCheck = "SidecarCheck",
     SidecarWrite = "SidecarWrite",

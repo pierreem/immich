@@ -14,6 +14,7 @@
     mdiDownload,
     mdiFeatureSearchOutline,
     mdiFormTextboxPassword,
+    mdiImport,
     mdiKeyOutline,
     mdiLockSmart,
     mdiServerOutline,
@@ -27,6 +28,7 @@
   import DeviceList from './DeviceList.svelte';
   import DownloadSettings from './DownloadSettings.svelte';
   import FeatureSettings from './FeatureSettings.svelte';
+  import GooglePhotosImportSettings from './GooglePhotosImportSettings.svelte';
   import NotificationsSettings from './NotificationsSettings.svelte';
   import OAuthSettings from './OAuthSettings.svelte';
   import PinCodeSettings from './PinCodeSettings.svelte';
@@ -85,6 +87,15 @@
   subtitle={$t('download_settings_description')}
 >
   <DownloadSettings />
+</SettingAccordion>
+
+<SettingAccordion
+  icon={mdiImport}
+  key="google-photos-import"
+  title={$t('google_photos_import')}
+  subtitle={$t('google_photos_import_subtitle')}
+>
+  <GooglePhotosImportSettings />
 </SettingAccordion>
 
 <SettingAccordion

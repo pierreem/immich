@@ -413,6 +413,7 @@ export enum SystemMetadataKey {
   TelegramInvitedChats = 'telegram-invited-chats',
   TelegramInvitations = 'telegram-invitations',
   TelegramNotifications = 'telegram-notifications',
+  GooglePhotosImports = 'google-photos-imports',
 }
 
 export enum UserMetadataKey {
@@ -981,6 +982,7 @@ export enum JobName {
 
   SendMail = 'SendMail',
   SendApprise = 'SendApprise',
+  GooglePhotosImport = 'GooglePhotosImport',
 
   SidecarQueueAll = 'SidecarQueueAll',
   SidecarCheck = 'SidecarCheck',
@@ -1226,6 +1228,19 @@ export enum NotificationLevel {
   Info = 'info',
 }
 
+export enum GooglePhotosImportStatus {
+  Pending = 'pending',
+  Queued = 'queued',
+  Running = 'running',
+  Completed = 'completed',
+  Failed = 'failed',
+}
+
+export const GooglePhotosImportStatusSchema = z
+  .enum(GooglePhotosImportStatus)
+  .describe('Google Photos import status')
+  .meta({ id: 'GooglePhotosImportStatus' });
+
 export const NotificationLevelSchema = z
   .enum(NotificationLevel)
   .describe('Notification level')
@@ -1305,6 +1320,7 @@ export enum ApiTag {
   Download = 'Download',
   Duplicates = 'Duplicates',
   Faces = 'Faces',
+  GooglePhotosImport = 'Google Photos import',
   Integrity = 'Integrity (admin)',
   Jobs = 'Jobs',
   Libraries = 'Libraries',

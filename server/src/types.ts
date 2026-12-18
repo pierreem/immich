@@ -19,6 +19,7 @@ import {
   ColorTransfer,
   DvProfile,
   DvSignalCompatibility,
+  GooglePhotosImportStatus,
   H264Profile,
   HevcProfile,
   IntegrityReport,
@@ -399,6 +400,7 @@ export type JobItem =
   // Notification
   | { name: JobName.SendMail; data: IEmailJob }
   | { name: JobName.SendApprise; data: IAppriseJob }
+  | { name: JobName.GooglePhotosImport; data: IGooglePhotosImportJob }
   | { name: JobName.NotifyAlbumInvite; data: INotifyAlbumInviteJob }
   | { name: JobName.NotifyAlbumUpdate; data: INotifyAlbumUpdateJob }
   | { name: JobName.NotifyUserSignup; data: INotifySignupJob }
@@ -533,11 +535,27 @@ export interface SystemMetadata extends Record<SystemMetadataKey, Record<string,
   [SystemMetadataKey.TelegramInvitedChats]: Record<string, TelegramInvitedChat>;
   [SystemMetadataKey.TelegramInvitations]: Record<string, TelegramInvitation>;
   [SystemMetadataKey.TelegramNotifications]: Record<string, TelegramNotificationSettings>;
+  [SystemMetadataKey.GooglePhotosImports]: Record<string, GooglePhotosImportState>;
 }
 
 export type TelegramInvitedChat = { invitedBy: string; title: string };
 export type TelegramInvitation = { chatId: string; expiresAt: string };
 export type TelegramNotificationSettings = { enabled: boolean; disabledChannels: string[] };
+
+export interface IGooglePhotosImportJob extends IBaseJob {
+  userId: string;
+}
+
+export type GooglePhotosImportFile = { id: string; name: string; size: number };
+export type GooglePhotosImportCounts = { found: number; uploaded: number; duplicates: number; errors: number };
+export type GooglePhotosImportState = {
+  status: GooglePhotosImportStatus;
+  files: GooglePhotosImportFile[];
+  progress?: GooglePhotosImportCounts;
+  error?: string;
+  startedAt?: string;
+  finishedAt?: string;
+};
 export type TelegramChatState = {
   albumId: string;
   ownerId: string;

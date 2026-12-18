@@ -126,6 +126,27 @@ export class ProcessRepository {
     return Object.assign(duplex, { _process: process });
   }
 
+  runCommand(
+    command: string,
+    args: readonly string[],
+    onOutput: (text: string) => void,
+    outputLimit = 20_000,
+  ): Promise<{ exitCode: number | null; output: string }> {
+    return new Promise((resolve, reject) => {
+      const child = this.spawn(command, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+      let output = '';
+      const capture = (chunk: string) => {
+        output = (output + chunk).slice(-outputLimit);
+        onOutput(chunk);
+      };
+
+      child.stdout.setEncoding('utf8').on('data', capture);
+      child.stderr.setEncoding('utf8').on('data', capture);
+      child.on('error', reject);
+      child.on('close', (exitCode) => resolve({ exitCode, output }));
+    });
+  }
+
   fork(...args: Parameters<typeof fork>): ReturnType<typeof fork> {
     return fork(...args);
   }

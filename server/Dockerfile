@@ -116,6 +116,18 @@ RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store \
   --mount=type=cache,id=mise-tools-${TARGETPLATFORM},target=/buildcache/mise \
   mise //:plugins
 
+FROM docker.io/library/alpine:3.22 AS immich-go
+ARG TARGETARCH
+ARG IMMICH_GO_VERSION=0.32.0
+RUN case "${TARGETARCH}" in \
+    amd64) arch=x86_64; sum=6e2ad86bafdadb9466d6515de7cb882726c0aea1a21d51164dff361d7d480a97 ;; \
+    arm64) arch=arm64; sum=2c35d9284baae407ef9540bdac5f488971b0bdc7be758a4d7c05ab270af09fdb ;; \
+    *) echo "Unsupported architecture ${TARGETARCH}" && exit 1 ;; \
+  esac && \
+  wget -q -O /tmp/immich-go.tar.gz "https://github.com/simulot/immich-go/releases/download/v${IMMICH_GO_VERSION}/immich-go_Linux_${arch}.tar.gz" && \
+  echo "${sum}  /tmp/immich-go.tar.gz" | sha256sum -c - && \
+  tar -xzf /tmp/immich-go.tar.gz -C /usr/local/bin immich-go
+
 FROM ghcr.io/immich-app/base-server-prod:202612172100@sha256:f3542eadee2f9e1d3dfc5358c4493b87339409d71d781ccaceadfbc3528dc4e1
 
 WORKDIR /usr/src/app
@@ -149,6 +161,7 @@ ENV IMMICH_SOURCE_REF=${BUILD_SOURCE_REF}
 ENV IMMICH_SOURCE_COMMIT=${BUILD_SOURCE_COMMIT}
 ENV IMMICH_SOURCE_URL=https://github.com/immich-app/immich/commit/${BUILD_SOURCE_COMMIT}
 
+COPY --from=immich-go /usr/local/bin/immich-go /usr/local/bin/immich-go
 COPY --from=ghcr.io/futo-org/backups/restic-proxy:v1.39.1@sha256:e795ae2d8ffd92c774d35ec6cc2a213c982be7e58969765dbf48c865ac9320a8 /usr/local/bin/restic-proxy /usr/local/bin/restic-proxy
 COPY --from=ghcr.io/futo-org/restic:0.19.1-futo.3@sha256:663297c5a713409a7ea86722f069f62014325e86f4d8255325e8d3682b434757 /usr/bin/restic /usr/local/bin/restic
 
