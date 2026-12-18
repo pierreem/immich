@@ -1,12 +1,13 @@
 import { vitest } from 'vitest';
 import { AssetMediaStatus } from 'src/dtos/asset-media-response.dto.js';
-import { AlbumUserRole, SystemMetadataKey } from 'src/enum.js';
+import { AlbumUserRole, NotificationLevel, NotificationType, SystemMetadataKey } from 'src/enum.js';
 import { TelegramApiError, TelegramMessage } from 'src/repositories/telegram.repository.js';
 import { AlbumService } from 'src/services/album.service.js';
 import { AssetMediaService } from 'src/services/asset-media.service.js';
 import {
   TelegramCommands,
   TelegramMessages,
+  TelegramNotificationChannel,
   TelegramService,
   albumNameSimilarity,
 } from 'src/services/telegram.service.js';
@@ -66,6 +67,17 @@ describe(TelegramService.name, () => {
 
   const invitedChats = () => store[SystemMetadataKey.TelegramInvitedChats] as Record<string, any> | undefined;
   const chatState = () => (store[SystemMetadataKey.TelegramChats] as Record<string, any>)?.[String(GROUP_ID)];
+
+  const albumNotification = (type: NotificationType) => ({
+    id: 'notification-id',
+    createdAt: new Date(),
+    level: NotificationLevel.Info,
+    type,
+    title: 'Shared Album Update',
+    data: { albumId: album.id },
+  });
+  const notificationSettings = () =>
+    (store[SystemMetadataKey.TelegramNotifications] as Record<string, any> | undefined)?.[owner.id];
 
   beforeEach(() => {
     ({ sut, mocks } = newTestService(TelegramService));
@@ -630,6 +642,168 @@ describe(TelegramService.name, () => {
         expect.anything(),
         OWNER_TELEGRAM_ID,
         TelegramMessages.help,
+        10,
+        undefined,
+      );
+    });
+  });
+
+  describe('notifications', () => {
+    const enabledConfig = {
+      telegram: { enabled: true, botToken: 'token', apiUrl: '' },
+      server: { externalDomain: 'https://photo.example.com' },
+    };
+    beforeEach(() => {
+      store[SystemMetadataKey.SystemConfig] = enabledConfig;
+      mocks.telegram.editMessageText.mockResolvedValue();
+    });
+
+    it('should forward an album update with links to the app and the web', async () => {
+      await sut.onNotificationCreate({
+        userId: owner.id,
+        notification: albumNotification(NotificationType.AlbumUpdate),
+      });
+
+      expect(mocks.telegram.sendMessage).toHaveBeenCalledWith(
+        { botToken: 'token', apiUrl: '' },
+        OWNER_TELEGRAM_ID,
+        TelegramMessages.albumUpdateNotification('Vacances'),
+        undefined,
+        [
+          [{ text: TelegramMessages.openInAppButton, url: `https://my.immich.app/albums/${album.id}` }],
+          [{ text: TelegramMessages.openOnWebButton, url: `https://photo.example.com/albums/${album.id}` }],
+        ],
+      );
+    });
+
+    it('should forward a generic notification with its title and description', async () => {
+      await sut.onNotificationCreate({
+        userId: owner.id,
+        notification: {
+          ...albumNotification(NotificationType.Custom),
+          title: 'Hello',
+          description: 'World',
+          data: undefined,
+        },
+      });
+
+      expect(mocks.telegram.sendMessage).toHaveBeenCalledWith(
+        expect.anything(),
+        OWNER_TELEGRAM_ID,
+        TelegramMessages.genericNotification('Hello', 'World'),
+        undefined,
+        expect.anything(),
+      );
+    });
+
+    it('should not send anything to a user without a linked Telegram account', async () => {
+      await sut.onNotificationCreate({
+        userId: newUuid(),
+        notification: albumNotification(NotificationType.AlbumUpdate),
+      });
+
+      expect(mocks.telegram.sendMessage).not.toHaveBeenCalled();
+    });
+
+    it('should not send anything when the bot is disabled', async () => {
+      store[SystemMetadataKey.SystemConfig] = { telegram: { enabled: false, botToken: '', apiUrl: '' } };
+
+      await sut.onNotificationCreate({
+        userId: owner.id,
+        notification: albumNotification(NotificationType.AlbumUpdate),
+      });
+
+      expect(mocks.telegram.sendMessage).not.toHaveBeenCalled();
+    });
+
+    it('should not throw when Telegram refuses the message', async () => {
+      mocks.telegram.sendMessage.mockRejectedValue(new TelegramApiError(403, 'Forbidden: bot was blocked by the user'));
+
+      await expect(
+        sut.onNotificationCreate({ userId: owner.id, notification: albumNotification(NotificationType.AlbumUpdate) }),
+      ).resolves.toBeUndefined();
+    });
+
+    it('should turn all notifications off and back on with /notif off and /notif on', async () => {
+      await sut.handleMessage(privateMessage({ text: '/notif off' }));
+      expect(notificationSettings()).toEqual({ enabled: false, disabledChannels: [] });
+
+      await sut.onNotificationCreate({
+        userId: owner.id,
+        notification: albumNotification(NotificationType.AlbumUpdate),
+      });
+      expect(mocks.telegram.sendMessage).toHaveBeenCalledTimes(1);
+
+      await sut.handleMessage(privateMessage({ text: '/notif on' }));
+      expect(notificationSettings()).toEqual({ enabled: true, disabledChannels: [] });
+    });
+
+    it('should list the channels without the admin-only ones for a regular user', async () => {
+      await sut.handleMessage(privateMessage({ text: '/notif' }));
+
+      const buttons = mocks.telegram.sendMessage.mock.calls[0][4]!;
+      expect(buttons.flat().map(({ callback_data }) => callback_data)).toEqual([
+        `notif:${TelegramNotificationChannel.AlbumInvite}`,
+        `notif:${TelegramNotificationChannel.AlbumUpdate}`,
+        `notif:${TelegramNotificationChannel.Messages}`,
+        'notif:off',
+      ]);
+    });
+
+    it('should toggle a channel from its button and skip notifications of that channel', async () => {
+      await sut.handleCallbackQuery(callback(`notif:${TelegramNotificationChannel.AlbumUpdate}`));
+
+      expect(notificationSettings()).toEqual({
+        enabled: true,
+        disabledChannels: [TelegramNotificationChannel.AlbumUpdate],
+      });
+      expect(mocks.telegram.editMessageText).toHaveBeenCalledWith(
+        expect.anything(),
+        OWNER_TELEGRAM_ID,
+        99,
+        TelegramMessages.notificationSettings(true),
+        expect.arrayContaining([
+          [
+            {
+              text: `❌ ${TelegramMessages.notificationChannels[TelegramNotificationChannel.AlbumUpdate]}`,
+              callback_data: `notif:${TelegramNotificationChannel.AlbumUpdate}`,
+            },
+          ],
+        ]),
+      );
+
+      await sut.onNotificationCreate({
+        userId: owner.id,
+        notification: albumNotification(NotificationType.AlbumUpdate),
+      });
+      expect(mocks.telegram.sendMessage).not.toHaveBeenCalled();
+
+      await sut.onNotificationCreate({
+        userId: owner.id,
+        notification: albumNotification(NotificationType.AlbumInvite),
+      });
+      expect(mocks.telegram.sendMessage).toHaveBeenCalledWith(
+        expect.anything(),
+        OWNER_TELEGRAM_ID,
+        TelegramMessages.albumInviteNotification('Vacances'),
+        undefined,
+        expect.anything(),
+      );
+    });
+
+    it('should not let a regular user toggle an admin-only channel', async () => {
+      await sut.handleCallbackQuery(callback(`notif:${TelegramNotificationChannel.Jobs}`));
+
+      expect(notificationSettings()).toBeUndefined();
+    });
+
+    it('should point to the private chat when /notif is sent in a group', async () => {
+      await sut.handleMessage(message({ text: '/notif' }));
+
+      expect(mocks.telegram.sendMessage).toHaveBeenCalledWith(
+        expect.anything(),
+        GROUP_ID,
+        TelegramMessages.notificationPrivateOnly,
         10,
         undefined,
       );

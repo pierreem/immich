@@ -412,6 +412,7 @@ export enum SystemMetadataKey {
   TelegramChats = 'telegram-chats',
   TelegramInvitedChats = 'telegram-invited-chats',
   TelegramInvitations = 'telegram-invitations',
+  TelegramNotifications = 'telegram-notifications',
 }
 
 export enum UserMetadataKey {

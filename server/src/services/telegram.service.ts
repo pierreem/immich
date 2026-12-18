@@ -5,7 +5,7 @@ import { UserAdmin } from 'src/database.js';
 import { OnEvent } from 'src/decorators.js';
 import { AuthDto } from 'src/dtos/auth.dto.js';
 import { SystemConfig } from 'src/dtos/config.dto.js';
-import { AlbumUserRole, ImmichWorker, StorageFolder, SystemMetadataKey } from 'src/enum.js';
+import { AlbumUserRole, ImmichWorker, NotificationType, StorageFolder, SystemMetadataKey } from 'src/enum.js';
 import type { ArgOf } from 'src/repositories/event.repository.js';
 import {
   TelegramApiError,
@@ -19,7 +19,7 @@ import {
 import { AlbumService } from 'src/services/album.service.js';
 import { AssetMediaService } from 'src/services/asset-media.service.js';
 import { BaseService } from 'src/services/base.service.js';
-import { TelegramChatState, TelegramInvitedChat } from 'src/types.js';
+import { TelegramChatState, TelegramInvitedChat, TelegramNotificationSettings } from 'src/types.js';
 import { mimeTypes } from 'src/utils/mime-types.js';
 import { isEqualObject } from 'src/utils/object.js';
 
@@ -33,6 +33,28 @@ const SUCCESS_REACTION = '👍';
 const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const MEMBER_STATUSES = new Set(['creator', 'administrator', 'member']);
 export const LOCAL_BOT_API_FILES_ROOT = '/var/lib/telegram-bot-api/';
+const MOBILE_APP_LINK_BASE = 'https://my.immich.app';
+
+export enum TelegramNotificationChannel {
+  AlbumInvite = 'album-invite',
+  AlbumUpdate = 'album-update',
+  Messages = 'messages',
+  Jobs = 'jobs',
+}
+
+const NotificationChannelByType: Record<NotificationType, TelegramNotificationChannel> = {
+  [NotificationType.AlbumInvite]: TelegramNotificationChannel.AlbumInvite,
+  [NotificationType.AlbumUpdate]: TelegramNotificationChannel.AlbumUpdate,
+  [NotificationType.SystemMessage]: TelegramNotificationChannel.Messages,
+  [NotificationType.Custom]: TelegramNotificationChannel.Messages,
+  [NotificationType.ClusterGroupRequest]: TelegramNotificationChannel.Messages,
+  [NotificationType.JobFailed]: TelegramNotificationChannel.Jobs,
+  [NotificationType.BackupFailed]: TelegramNotificationChannel.Jobs,
+};
+
+const AdminOnlyChannels = new Set([TelegramNotificationChannel.Jobs]);
+
+const DEFAULT_NOTIFICATION_SETTINGS: TelegramNotificationSettings = { enabled: true, disabledChannels: [] };
 
 type TelegramMedia = { fileId: string; filename: string };
 
@@ -100,6 +122,7 @@ export const albumNameSimilarity = (query: string, albumName: string) => {
 export const TelegramCommands = {
   private: [
     { command: 'in', description: 'Ajouter les médias à un album : /in Nom de l’album' },
+    { command: 'notif', description: 'Choisir les notifications Immich reçues ici (on/off)' },
     { command: 'help', description: 'Afficher l’aide' },
   ],
   group: [
@@ -129,6 +152,7 @@ export const TelegramMessages = {
     '• Envoie-moi ou transfère-moi des photos et vidéos : je les ajoute à tes photos Immich (réaction 👍).',
     "• /in Nom de l'album : en légende d'une photo, en réponse à un média, ou juste avant de transférer des médias (valable 10 minutes), pour les ajouter aussi à cet album. S'il n'existe pas, je te propose des albums ressemblants ou de le créer.",
     '• /in tout seul : revenir à tes photos uniquement.',
+    '• /notif : choisir les notifications Immich que je t’envoie (invitations, nouveaux médias dans les albums partagés…). /notif on ou /notif off pour tout activer ou couper.',
     '',
     '👥 Dans un groupe :',
     "• /autosave : crée un album au nom de la conversation et y sauvegarde toutes les photos et vidéos envoyées. L'album appartient à celui qui tape la commande et est partagé avec les membres dont le compte Telegram est lié.",
@@ -166,6 +190,26 @@ export const TelegramMessages = {
       : '🎟️ Ton invitation est prête : ouvre Immich et choisis « Se connecter avec Telegram » pour créer ton compte (valable 7 jours).',
   openImmichButton: '📷 Ouvrir Immich',
   choiceExpired: 'Ce choix a expiré, renvoie /in avec le nom de l’album.',
+  notificationSettings: (enabled: boolean) =>
+    enabled
+      ? '🔔 Je t’envoie tes notifications Immich. Touche une catégorie pour l’activer ou la couper :'
+      : '🔕 Je ne t’envoie plus de notifications Immich. /notif on pour les réactiver.',
+  notificationUsage: 'Utilise /notif pour choisir les catégories, /notif on ou /notif off pour tout activer ou couper.',
+  notificationPrivateOnly: 'Écris-moi /notif en privé pour gérer tes notifications.',
+  notificationChannels: {
+    [TelegramNotificationChannel.AlbumInvite]: '📨 Invitations aux albums',
+    [TelegramNotificationChannel.AlbumUpdate]: '🖼️ Nouveaux médias dans les albums',
+    [TelegramNotificationChannel.Messages]: '💬 Messages et demandes',
+    [TelegramNotificationChannel.Jobs]: '⚠️ Erreurs du serveur',
+  } satisfies Record<TelegramNotificationChannel, string>,
+  enableAllButton: '🔔 Tout activer',
+  disableAllButton: '🔕 Tout couper',
+  albumInviteNotification: (albumName: string) => `📨 Un album a été partagé avec toi : « ${albumName} »`,
+  albumUpdateNotification: (albumName: string) => `🖼️ Nouveaux médias dans l'album « ${albumName} »`,
+  genericNotification: (title: string, description?: string) =>
+    description ? `🔔 ${title}\n${description}` : `🔔 ${title}`,
+  openInAppButton: '📱 Ouvrir dans l’app',
+  openOnWebButton: '🌐 Ouvrir sur le web',
 };
 
 @Injectable()
@@ -217,6 +261,164 @@ export class TelegramService extends BaseService {
       await this.telegramRepository.getMe(telegram);
     } catch (error) {
       throw new Error(`Invalid Telegram bot configuration: ${error}`, { cause: error });
+    }
+  }
+
+  @OnEvent({ name: 'NotificationCreate' })
+  async onNotificationCreate({ userId, notification }: ArgOf<'NotificationCreate'>) {
+    try {
+      const { telegram, server } = await this.getConfig({ withCache: false });
+      if (!telegram.enabled || !telegram.botToken) {
+        return;
+      }
+
+      const settings = await this.getNotificationSettings(userId);
+      const channel = NotificationChannelByType[notification.type];
+      if (!settings.enabled || settings.disabledChannels.includes(channel)) {
+        return;
+      }
+
+      const telegramId = await this.getTelegramId(userId);
+      if (!telegramId) {
+        return;
+      }
+
+      const { text, buttons } = await this.formatNotification(notification, server.externalDomain);
+      await this.telegramRepository.sendMessage(
+        { botToken: telegram.botToken, apiUrl: telegram.apiUrl },
+        telegramId,
+        text,
+        undefined,
+        buttons,
+      );
+    } catch (error) {
+      this.logger.warn(`Unable to send Telegram notification to user ${userId}: ${error}`);
+    }
+  }
+
+  private async formatNotification(notification: ArgOf<'NotificationCreate'>['notification'], externalDomain: string) {
+    const albumId = this.getNotificationAlbumId(notification.data);
+    const album = albumId ? await this.albumRepository.getById(albumId) : undefined;
+    const path = album ? `/albums/${album.id}` : '/';
+
+    let text: string;
+    if (album && notification.type === NotificationType.AlbumInvite) {
+      text = TelegramMessages.albumInviteNotification(album.albumName);
+    } else if (album && notification.type === NotificationType.AlbumUpdate) {
+      text = TelegramMessages.albumUpdateNotification(album.albumName);
+    } else {
+      text = TelegramMessages.genericNotification(notification.title, notification.description);
+    }
+
+    const buttons: TelegramButton[][] = [
+      [{ text: TelegramMessages.openInAppButton, url: `${MOBILE_APP_LINK_BASE}${path}` }],
+    ];
+    if (externalDomain) {
+      buttons.push([{ text: TelegramMessages.openOnWebButton, url: `${externalDomain}${path}` }]);
+    }
+
+    return { text, buttons };
+  }
+
+  private getNotificationAlbumId(data?: Record<string, unknown> | string) {
+    let parsed: unknown = data;
+    if (typeof data === 'string') {
+      try {
+        parsed = JSON.parse(data);
+      } catch {
+        return;
+      }
+    }
+
+    const albumId = (parsed as { albumId?: unknown } | undefined)?.albumId;
+    return typeof albumId === 'string' ? albumId : undefined;
+  }
+
+  private async getTelegramId(userId: string) {
+    const telegramUsers = await this.systemMetadataRepository.get(SystemMetadataKey.TelegramUsers);
+    const entry = Object.entries(telegramUsers ?? {}).find(([, linkedUserId]) => linkedUserId === userId);
+    return entry ? Number(entry[0]) : undefined;
+  }
+
+  private async getNotificationSettings(userId: string): Promise<TelegramNotificationSettings> {
+    const all = await this.systemMetadataRepository.get(SystemMetadataKey.TelegramNotifications);
+    return { ...DEFAULT_NOTIFICATION_SETTINGS, ...all?.[userId] };
+  }
+
+  private async setNotificationSettings(userId: string, settings: TelegramNotificationSettings) {
+    const all = (await this.systemMetadataRepository.get(SystemMetadataKey.TelegramNotifications)) ?? {};
+    await this.systemMetadataRepository.set(SystemMetadataKey.TelegramNotifications, { ...all, [userId]: settings });
+  }
+
+  private getNotificationButtons(user: UserAdmin, settings: TelegramNotificationSettings): TelegramButton[][] {
+    if (!settings.enabled) {
+      return [[{ text: TelegramMessages.enableAllButton, callback_data: 'notif:on' }]];
+    }
+
+    const channels = Object.values(TelegramNotificationChannel).filter(
+      (channel) => user.isAdmin || !AdminOnlyChannels.has(channel),
+    );
+    return [
+      ...channels.map((channel) => [
+        {
+          text: `${settings.disabledChannels.includes(channel) ? '❌' : '✅'} ${TelegramMessages.notificationChannels[channel]}`,
+          callback_data: `notif:${channel}`,
+        },
+      ]),
+      [{ text: TelegramMessages.disableAllButton, callback_data: 'notif:off' }],
+    ];
+  }
+
+  private async handleNotif(message: TelegramMessage, user: UserAdmin, argument?: string) {
+    const settings = await this.getNotificationSettings(user.id);
+    const choice = argument?.toLowerCase();
+    if (choice === 'on' || choice === 'off') {
+      settings.enabled = choice === 'on';
+      await this.setNotificationSettings(user.id, settings);
+    } else if (choice) {
+      await this.reply(message, TelegramMessages.notificationUsage);
+      return;
+    }
+
+    await this.reply(
+      message,
+      TelegramMessages.notificationSettings(settings.enabled),
+      this.getNotificationButtons(user, settings),
+    );
+  }
+
+  private async handleNotifCallback(query: TelegramCallbackQuery, choice: string) {
+    const user = await this.getLinkedUser(query.from);
+    if (!user) {
+      await this.answerCallbackQuery(query, TelegramMessages.accountNotLinked);
+      return;
+    }
+
+    const settings = await this.getNotificationSettings(user.id);
+    const channel = Object.values(TelegramNotificationChannel).find((value) => value === choice);
+    if (choice === 'on' || choice === 'off') {
+      settings.enabled = choice === 'on';
+    } else if (channel && (user.isAdmin || !AdminOnlyChannels.has(channel))) {
+      settings.disabledChannels = settings.disabledChannels.includes(channel)
+        ? settings.disabledChannels.filter((disabled) => disabled !== channel)
+        : [...settings.disabledChannels, channel];
+    } else {
+      await this.answerCallbackQuery(query);
+      return;
+    }
+
+    await this.setNotificationSettings(user.id, settings);
+    await this.answerCallbackQuery(query);
+    if (query.message) {
+      await this.telegramRepository
+        .editMessageText(
+          this.botConfig,
+          query.message.chat.id,
+          query.message.message_id,
+          TelegramMessages.notificationSettings(settings.enabled),
+          this.getNotificationButtons(user, settings),
+        )
+        .catch((error) => this.logger.warn(`Unable to edit Telegram message: ${error}`));
     }
   }
 
@@ -350,6 +552,11 @@ export class TelegramService extends BaseService {
 
     if (command?.name === 'save') {
       await this.handleSave(message, chat);
+      return;
+    }
+
+    if (command?.name === 'notif') {
+      await this.reply(message, TelegramMessages.notificationPrivateOnly);
       return;
     }
 
@@ -608,6 +815,11 @@ export class TelegramService extends BaseService {
       return;
     }
 
+    if (command?.name === 'notif') {
+      await this.handleNotif(message, user, command.argument);
+      return;
+    }
+
     let target: ImportTarget;
     if (command?.name === 'in') {
       target = command.argument ? await this.resolveAlbumTarget(user, command.argument, message) : { kind: 'library' };
@@ -706,6 +918,11 @@ export class TelegramService extends BaseService {
 
   async handleCallbackQuery(query: TelegramCallbackQuery) {
     const [prefix, choiceId, choice] = (query.data ?? '').split(':', 3);
+    if (prefix === 'notif') {
+      await this.handleNotifCallback(query, choiceId);
+      return;
+    }
+
     if (prefix !== 'in') {
       return;
     }

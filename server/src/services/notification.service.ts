@@ -123,7 +123,7 @@ export class NotificationService extends BaseService {
           description: `Job ${[job.name]} failed with error: ${errorMessage}`,
         });
 
-        this.websocketRepository.clientSend('on_notification', admin.id, mapNotification(item));
+        await this.publishNotification(admin.id, item);
         break;
       }
 
@@ -297,7 +297,7 @@ export class NotificationService extends BaseService {
       data: JSON.stringify({ clusterGroupId }),
     });
 
-    this.websocketRepository.clientSend('on_notification', userId, mapNotification(item));
+    await this.publishNotification(userId, item);
   }
 
   @OnEvent({ name: 'SessionDelete' })
@@ -535,6 +535,12 @@ export class NotificationService extends BaseService {
     return JobStatus.Success;
   }
 
+  private async publishNotification(userId: string, item: Parameters<typeof mapNotification>[0]) {
+    const notification = mapNotification(item);
+    this.websocketRepository.clientSend('on_notification', userId, notification);
+    await this.eventRepository.emit('NotificationCreate', { userId, notification });
+  }
+
   private async getAlbumThumbnailAttachment(album: {
     albumThumbnailAssetId: string | null;
   }): Promise<EmailImageAttachment | undefined> {
@@ -576,7 +582,7 @@ export class NotificationService extends BaseService {
       data: JSON.stringify({ albumId: album.id }),
     });
 
-    this.websocketRepository.clientSend('on_notification', userId, mapNotification(item));
+    await this.publishNotification(userId, item);
   }
 
   private async queueAlbumApprise(

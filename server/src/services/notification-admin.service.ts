@@ -21,7 +21,10 @@ export class NotificationAdminService extends BaseService {
     });
     this.resourceRepository.send({ userIds: [dto.userId], changed: [Resource.notifications()] });
 
-    return mapNotification(item);
+    const notification = mapNotification(item);
+    await this.eventRepository.emit('NotificationCreate', { userId: dto.userId, notification });
+
+    return notification;
   }
 
   async sendTestEmail(id: string, dto: SystemConfigSmtpDto, tempTemplate?: string) {

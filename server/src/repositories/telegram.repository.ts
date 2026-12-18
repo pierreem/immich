@@ -165,8 +165,19 @@ export class TelegramRepository {
     });
   }
 
-  async editMessageText(bot: TelegramBotConfig, chatId: number, messageId: number, text: string) {
-    await this.call(bot, 'editMessageText', { chat_id: chatId, message_id: messageId, text });
+  async editMessageText(
+    bot: TelegramBotConfig,
+    chatId: number,
+    messageId: number,
+    text: string,
+    buttons?: TelegramButton[][],
+  ) {
+    await this.call(bot, 'editMessageText', {
+      chat_id: chatId,
+      message_id: messageId,
+      text,
+      reply_markup: buttons ? { inline_keyboard: buttons } : undefined,
+    });
   }
 
   async answerCallbackQuery(bot: TelegramBotConfig, callbackQueryId: string, text?: string) {

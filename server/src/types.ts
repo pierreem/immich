@@ -532,10 +532,12 @@ export interface SystemMetadata extends Record<SystemMetadataKey, Record<string,
   [SystemMetadataKey.TelegramChats]: Record<string, TelegramChatState>;
   [SystemMetadataKey.TelegramInvitedChats]: Record<string, TelegramInvitedChat>;
   [SystemMetadataKey.TelegramInvitations]: Record<string, TelegramInvitation>;
+  [SystemMetadataKey.TelegramNotifications]: Record<string, TelegramNotificationSettings>;
 }
 
 export type TelegramInvitedChat = { invitedBy: string; title: string };
 export type TelegramInvitation = { chatId: string; expiresAt: string };
+export type TelegramNotificationSettings = { enabled: boolean; disabledChannels: string[] };
 export type TelegramChatState = {
   albumId: string;
   ownerId: string;
