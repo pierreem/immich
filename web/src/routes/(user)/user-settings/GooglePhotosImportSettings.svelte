@@ -92,6 +92,7 @@
     }
 
     isUploading = true;
+    let isUploadComplete = false;
     try {
       for (const file of selected) {
         const existing = files.find(({ name, size }) => name === file.name && size === file.size);
@@ -105,6 +106,7 @@
         }
         await uploadFile(entry, file);
       }
+      isUploadComplete = true;
     } catch (error) {
       handleError(error, $t('google_photos_import_error_upload'));
     } finally {
@@ -114,6 +116,10 @@
         fileInput.value = '';
       }
       await load();
+    }
+
+    if (isUploadComplete && isReady) {
+      await handleStart();
     }
   };
 

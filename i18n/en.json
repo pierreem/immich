@@ -1276,7 +1276,7 @@
   "google_photos_import_takeout_format": "Choose \"Send download link via email\", \"Export once\", the .zip file type and the 50 GB size, then Create export",
   "google_photos_import_takeout_select": "Keep all photo albums included and click Next step",
   "google_photos_import_takeout_wait": "Google emails you when the export is ready (from a few hours to a few days). Download every archive",
-  "google_photos_import_upload_hint": "Select all the .zip files at once. You can close the page: select the same files again later to resume an interrupted upload.",
+  "google_photos_import_upload_hint": "Select all the .zip files at once: the import starts by itself as soon as they are all uploaded. Keep this page open during the upload, or select the same files again later to resume an interrupted upload.",
   "gps": "GPS",
   "gps_missing": "No GPS",
   "grant_permission": "Grant permission",
