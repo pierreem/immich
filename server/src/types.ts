@@ -547,10 +547,12 @@ export interface IGooglePhotosImportJob extends IBaseJob {
 }
 
 export type GooglePhotosImportFile = { id: string; name: string; size: number };
+export type GooglePhotosImportedFile = { name: string; size: number; importedAt: string };
 export type GooglePhotosImportCounts = { found: number; uploaded: number; duplicates: number; errors: number };
 export type GooglePhotosImportState = {
   status: GooglePhotosImportStatus;
   files: GooglePhotosImportFile[];
+  imported?: GooglePhotosImportedFile[];
   progress?: GooglePhotosImportCounts;
   error?: string;
   startedAt?: string;

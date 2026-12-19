@@ -22,7 +22,13 @@ import {
   SystemMetadataKey,
 } from 'src/enum.js';
 import { BaseService } from 'src/services/base.service.js';
-import type { GooglePhotosImportCounts, GooglePhotosImportState, JobOf } from 'src/types.js';
+import type {
+  GooglePhotosImportCounts,
+  GooglePhotosImportFile,
+  GooglePhotosImportState,
+  GooglePhotosImportedFile,
+  JobOf,
+} from 'src/types.js';
 
 export const IMMICH_GO_COMMAND = 'immich-go';
 const IMPORT_FOLDER = 'google-photos-import';
@@ -35,7 +41,24 @@ const EDITABLE_STATUSES = new Set([
 ]);
 const ACTIVE_STATUSES = new Set([GooglePhotosImportStatus.Queued, GooglePhotosImportStatus.Running]);
 
-const emptyState = (): GooglePhotosImportState => ({ status: GooglePhotosImportStatus.Pending, files: [] });
+const emptyState = (imported: GooglePhotosImportedFile[] = []): GooglePhotosImportState => ({
+  status: GooglePhotosImportStatus.Pending,
+  files: [],
+  imported,
+});
+
+type NamedFile = { name: string; size: number };
+
+const isSameFile = (a: NamedFile, b: NamedFile) => a.name === b.name && a.size === b.size;
+
+const addImportedFiles = (
+  imported: GooglePhotosImportedFile[] = [],
+  files: GooglePhotosImportFile[],
+  importedAt: string,
+): GooglePhotosImportedFile[] => [
+  ...imported.filter((item) => files.every((file) => !isSameFile(item, file))),
+  ...files.map(({ name, size }) => ({ name, size, importedAt })),
+];
 
 const lastMatch = (text: string, pattern: RegExp) => text.matchAll(pattern).toArray().at(-1);
 
@@ -75,7 +98,7 @@ export class GooglePhotosImportService extends BaseService {
     this.assertEditable(state);
     if (state.status !== GooglePhotosImportStatus.Pending) {
       await this.removeFolder(auth.user.id);
-      state = emptyState();
+      state = emptyState(state.imported);
     }
 
     const file = { id: this.cryptoRepository.randomUUID(), name: dto.name, size: dto.size };
@@ -147,6 +170,7 @@ export class GooglePhotosImportService extends BaseService {
     const queued: GooglePhotosImportState = {
       status: GooglePhotosImportStatus.Queued,
       files: state.files,
+      imported: state.imported,
       startedAt: new Date().toISOString(),
     };
     await this.setState(auth.user.id, queued);
@@ -162,6 +186,11 @@ export class GooglePhotosImportService extends BaseService {
     }
 
     await this.removeFolder(auth.user.id);
+    if (state.imported?.length) {
+      await this.setState(auth.user.id, emptyState(state.imported));
+      return;
+    }
+
     const all = (await this.systemMetadataRepository.get(SystemMetadataKey.GooglePhotosImports)) ?? {};
     delete all[auth.user.id];
     await this.systemMetadataRepository.set(SystemMetadataKey.GooglePhotosImports, all);
@@ -218,13 +247,15 @@ export class GooglePhotosImportService extends BaseService {
       }
 
       const result = parseImmichGoReport(output);
+      const finishedAt = new Date().toISOString();
       await this.removeFolder(userId);
       await this.setState(userId, {
         status: GooglePhotosImportStatus.Completed,
         files: [],
+        imported: addImportedFiles(state.imported, state.files, finishedAt),
         progress: result,
         startedAt: state.startedAt,
-        finishedAt: new Date().toISOString(),
+        finishedAt,
       });
       await this.notify(userId, NotificationLevel.Success, 'Import Google Photos terminé', this.describeResult(result));
       return JobStatus.Success;
@@ -301,7 +332,7 @@ export class GooglePhotosImportService extends BaseService {
         uploaded: await this.getUploadedSize(this.getFilePath(userId, file.id)),
       })),
     );
-    return { ...state, files };
+    return { ...state, files, imported: state.imported ?? [] };
   }
 
   private async getUploadedSize(path: string) {

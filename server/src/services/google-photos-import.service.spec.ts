@@ -113,7 +113,11 @@ describe(GooglePhotosImportService.name, () => {
 
   describe('getStatus', () => {
     it('should return an empty pending import by default', async () => {
-      await expect(sut.getStatus(auth)).resolves.toEqual({ status: GooglePhotosImportStatus.Pending, files: [] });
+      await expect(sut.getStatus(auth)).resolves.toEqual({
+        status: GooglePhotosImportStatus.Pending,
+        files: [],
+        imported: [],
+      });
     });
 
     it('should report how many bytes of each archive were received', async () => {
@@ -123,6 +127,7 @@ describe(GooglePhotosImportService.name, () => {
       await expect(sut.getStatus(auth)).resolves.toEqual({
         status: GooglePhotosImportStatus.Pending,
         files: [{ id: FILE_ID, name: 'takeout-001.zip', size: 100, uploaded: 40 }],
+        imported: [],
       });
       expect(mocks.storage.stat).toHaveBeenCalledWith(filePath);
     });
@@ -142,13 +147,15 @@ describe(GooglePhotosImportService.name, () => {
       expect(userState()?.files).toEqual([{ id: FILE_ID, name: 'takeout-001.zip', size: 100 }]);
     });
 
-    it('should start a new import after a completed one', async () => {
-      setUserState({ status: GooglePhotosImportStatus.Completed, files: [] });
+    it('should start a new import after a completed one and keep the imported archives', async () => {
+      const imported = [{ name: 'takeout-000.zip', size: 50, importedAt: '2026-12-01T00:00:00.000Z' }];
+      setUserState({ status: GooglePhotosImportStatus.Completed, files: [], imported });
 
       await sut.addFile(auth, { name: 'takeout-001.zip', size: 100 });
 
       expect(mocks.storage.unlinkDir).toHaveBeenCalledWith(folder, { recursive: true, force: true });
       expect(userState()?.status).toBe(GooglePhotosImportStatus.Pending);
+      expect(userState()?.imported).toEqual(imported);
     });
 
     it('should refuse new archives while an import is running', async () => {
@@ -220,6 +227,15 @@ describe(GooglePhotosImportService.name, () => {
       expect(userState()).toBeUndefined();
     });
 
+    it('should keep the list of imported archives', async () => {
+      const imported = [{ name: 'takeout-000.zip', size: 50, importedAt: '2026-12-01T00:00:00.000Z' }];
+      setUserState({ ...uploadedState(), imported });
+
+      await sut.reset(auth);
+
+      expect(userState()).toEqual({ status: GooglePhotosImportStatus.Pending, files: [], imported });
+    });
+
     it('should not reset a running import', async () => {
       setUserState(uploadedState(GooglePhotosImportStatus.Running));
 
@@ -229,7 +245,13 @@ describe(GooglePhotosImportService.name, () => {
 
   describe('handleImport', () => {
     it('should run immich-go with a temporary API key and clean up after a success', async () => {
-      setUserState(uploadedState(GooglePhotosImportStatus.Queued));
+      setUserState({
+        ...uploadedState(GooglePhotosImportStatus.Queued),
+        imported: [
+          { name: 'takeout-000.zip', size: 50, importedAt: '2026-12-01T00:00:00.000Z' },
+          { name: 'takeout-001.zip', size: 100, importedAt: '2026-12-01T00:00:00.000Z' },
+        ],
+      });
       mocks.process.runCommand.mockImplementation((_command, _args, onOutput) => {
         onOutput('Immich read 100%, Assets found: 3, Upload errors: 0, Uploaded 2');
         return Promise.resolve({ exitCode: 0, output: IMMICH_GO_REPORT });
@@ -251,9 +273,14 @@ describe(GooglePhotosImportService.name, () => {
         expect.objectContaining({
           status: GooglePhotosImportStatus.Completed,
           files: [],
+          imported: [
+            { name: 'takeout-000.zip', size: 50, importedAt: '2026-12-01T00:00:00.000Z' },
+            { name: 'takeout-001.zip', size: 100, importedAt: expect.any(String) },
+          ],
           progress: { found: 2, uploaded: 2, duplicates: 4, errors: 0 },
         }),
       );
+      expect(userState()?.imported?.[1].importedAt).not.toBe('2026-12-01T00:00:00.000Z');
       expect(mocks.notification.create).toHaveBeenCalledWith(
         expect.objectContaining({ userId: auth.user.id, level: NotificationLevel.Success }),
       );

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { locale } from '#lib/stores/preferences.store.ts';
   import { uploadRequest } from '#lib/utils.ts';
   import { getBytesWithUnit } from '#lib/utils/byte-units.ts';
   import { handleError } from '#lib/utils/handle-error.ts';
@@ -13,8 +14,8 @@
     type GooglePhotosImportFileDto,
     type GooglePhotosImportResponseDto,
   } from '@immich/sdk';
-  import { Alert, Button, Heading, IconButton, Link, LoadingSpinner, Text } from '@immich/ui';
-  import { mdiDeleteOutline, mdiOpenInNew, mdiUpload } from '@mdi/js';
+  import { Alert, Button, Heading, Icon, IconButton, Link, LoadingSpinner, Text } from '@immich/ui';
+  import { mdiCheckCircleOutline, mdiDeleteOutline, mdiOpenInNew, mdiUpload } from '@mdi/js';
   import { onDestroy, onMount } from 'svelte';
   import { t } from 'svelte-i18n';
   import { fade } from 'svelte/transition';
@@ -34,12 +35,19 @@
     importState?.status === GooglePhotosImportStatus.Queued || importState?.status === GooglePhotosImportStatus.Running,
   );
   const files = $derived(importState?.files ?? []);
+  const importedFiles = $derived(
+    [...(importState?.imported ?? [])].sort(
+      (a, b) => b.importedAt.localeCompare(a.importedAt) || a.name.localeCompare(b.name, undefined, { numeric: true }),
+    ),
+  );
   const isReady = $derived(!isUploading && files.length > 0 && files.every((file) => file.uploaded === file.size));
 
   const formatBytes = (bytes: number) => {
     const [value, unit] = getBytesWithUnit(bytes);
     return `${value} ${unit}`;
   };
+
+  const formatDate = (date: string) => new Date(date).toLocaleDateString($locale, { dateStyle: 'medium' });
 
   const getUploaded = (file: GooglePhotosImportFileDto) => liveProgress[file.id] ?? file.uploaded;
 
@@ -289,6 +297,23 @@
             </Button>
           {/if}
         </div>
+      </div>
+    {/if}
+
+    {#if importedFiles.length > 0}
+      <div class="flex flex-col gap-2">
+        <Heading size="tiny">
+          {$t('google_photos_import_imported_files', { values: { count: importedFiles.length } })}
+        </Heading>
+        <ul class="flex max-h-64 flex-col gap-1 overflow-auto text-sm">
+          {#each importedFiles as file (file.name + file.size)}
+            <li class="flex items-center gap-2">
+              <Icon icon={mdiCheckCircleOutline} size="16" class="shrink-0 text-success" />
+              <span class="grow truncate">{file.name}</span>
+              <span class="shrink-0 text-gray-500">{formatBytes(file.size)} · {formatDate(file.importedAt)}</span>
+            </li>
+          {/each}
+        </ul>
       </div>
     {/if}
   </div>

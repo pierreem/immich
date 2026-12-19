@@ -1235,6 +1235,7 @@
   "google_photos_import_error_upload": "Impossible d'envoyer l'archive",
   "google_photos_import_failed": "L'import a échoué",
   "google_photos_import_failed_hint": "Les archives sont conservées sur le serveur. Relance l'import : ce qui a déjà été importé sera ignoré.",
+  "google_photos_import_imported_files": "{count, plural, one {# archive déjà importée} other {# archives déjà importées}}",
   "google_photos_import_new": "Nouvel import",
   "google_photos_import_open_takeout": "Ouvre Google Takeout (seul Google Photos est déjà sélectionné)",
   "google_photos_import_progress": "{uploaded} photos et vidéos importées sur {found}, {errors} erreurs",

@@ -1,6 +1,6 @@
 /**
  * Immich
- * 4.0.0-spe12
+ * 4.0.0-spe13
  * DO NOT MODIFY - This file has been generated using oazapfts.
  * See https://www.npmjs.com/package/oazapfts
  */
@@ -1921,6 +1921,14 @@ export type GooglePhotosImportFileDto = {
     /** Number of bytes already received by the server */
     uploaded: number;
 };
+export type GooglePhotosImportedFileDto = {
+    /** When the archive was imported */
+    importedAt: string;
+    /** Original file name */
+    name: string;
+    /** File size in bytes */
+    size: number;
+};
 export type GooglePhotosImportCountsDto = {
     /** Photos and videos skipped because they are already in the library */
     duplicates: number;
@@ -1938,6 +1946,8 @@ export type GooglePhotosImportResponseDto = {
     files: GooglePhotosImportFileDto[];
     /** When the import finished */
     finishedAt?: string;
+    /** Google Takeout archives already imported */
+    imported: GooglePhotosImportedFileDto[];
     /** Import progress */
     progress?: GooglePhotosImportCountsDto;
     /** When the import started */

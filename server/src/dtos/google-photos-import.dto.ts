@@ -11,6 +11,14 @@ const GooglePhotosImportFileSchema = z
   })
   .meta({ id: 'GooglePhotosImportFileDto' });
 
+const GooglePhotosImportedFileSchema = z
+  .object({
+    name: z.string().describe('Original file name'),
+    size: z.int().min(0).describe('File size in bytes'),
+    importedAt: z.string().describe('When the archive was imported'),
+  })
+  .meta({ id: 'GooglePhotosImportedFileDto' });
+
 const GooglePhotosImportCountsSchema = z
   .object({
     found: z.int().min(0).describe('Photos and videos found in the archives'),
@@ -25,6 +33,7 @@ export class GooglePhotosImportFileDto extends createZodDto(GooglePhotosImportFi
 export class GooglePhotosImportResponseDto extends createZodDto({
   status: GooglePhotosImportStatusSchema,
   files: z.array(GooglePhotosImportFileSchema).describe('Uploaded Google Takeout archives'),
+  imported: z.array(GooglePhotosImportedFileSchema).describe('Google Takeout archives already imported'),
   progress: GooglePhotosImportCountsSchema.optional().describe('Import progress'),
   error: z.string().optional().describe('Error message of a failed import'),
   startedAt: z.string().optional().describe('When the import started'),

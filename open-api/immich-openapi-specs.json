@@ -20115,7 +20115,7 @@
     "contact": {},
     "description": "Immich API",
     "title": "Immich",
-    "version": "4.0.0-spe12"
+    "version": "4.0.0-spe13"
   },
   "tags": [
     {
@@ -25113,6 +25113,13 @@
             "description": "When the import finished",
             "type": "string"
           },
+          "imported": {
+            "description": "Google Takeout archives already imported",
+            "items": {
+              "$ref": "#/components/schemas/GooglePhotosImportedFileDto"
+            },
+            "type": "array"
+          },
           "progress": {
             "$ref": "#/components/schemas/GooglePhotosImportCountsDto",
             "description": "Import progress"
@@ -25127,6 +25134,7 @@
         },
         "required": [
           "files",
+          "imported",
           "status"
         ],
         "type": "object"
@@ -25141,6 +25149,30 @@
           "failed"
         ],
         "type": "string"
+      },
+      "GooglePhotosImportedFileDto": {
+        "properties": {
+          "importedAt": {
+            "description": "When the archive was imported",
+            "type": "string"
+          },
+          "name": {
+            "description": "Original file name",
+            "type": "string"
+          },
+          "size": {
+            "description": "File size in bytes",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "importedAt",
+          "name",
+          "size"
+        ],
+        "type": "object"
       },
       "HlsVideoResolution": {
         "description": "HLS video resolution",

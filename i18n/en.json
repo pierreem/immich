@@ -1257,6 +1257,7 @@
   "google_photos_import_error_upload": "Unable to upload the archive",
   "google_photos_import_failed": "The import failed",
   "google_photos_import_failed_hint": "The archives were kept on the server. Retry the import: what was already imported is skipped.",
+  "google_photos_import_imported_files": "{count, plural, one {# archive already imported} other {# archives already imported}}",
   "google_photos_import_new": "New import",
   "google_photos_import_open_takeout": "Open Google Takeout (Google Photos is already the only product selected)",
   "google_photos_import_progress": "{uploaded} of {found} photos and videos imported, {errors} errors",
