@@ -3,9 +3,10 @@
   import SettingSwitch from '#lib/components/shared-components/settings/SettingSwitch.svelte';
   import SystemConfigButtonRow from '#lib/components/shared-components/settings/SystemConfigButtonRow.svelte';
   import { SettingInputFieldType } from '#lib/constants.ts';
+  import FormatMessage from '#lib/elements/FormatMessage.svelte';
   import { createPreloadedQuery } from '#lib/queries/client.ts';
   import { getAdminConfigQuery } from '#lib/queries/config-admin.query.ts';
-  import { Text } from '@immich/ui';
+  import { Link, Text } from '@immich/ui';
   import { cloneDeep } from 'lodash-es';
   import { t } from 'svelte-i18n';
   import { fade } from 'svelte/transition';
@@ -18,14 +19,22 @@
   let configToEdit = $state(cloneDeep(config));
 
   const redirectUri = `${location.origin}${CALLBACK_PATH}`;
-  const setupSteps = $derived([
-    $t('admin.google_drive_setup_project'),
-    $t('admin.google_drive_setup_api'),
-    $t('admin.google_drive_setup_consent'),
-    $t('admin.google_drive_setup_scope'),
-    $t('admin.google_drive_setup_client'),
-    $t('admin.google_drive_setup_copy'),
+  const CONSOLE_URL = 'https://console.cloud.google.com';
+  const setupLinks = new Map([
+    ['console', `${CONSOLE_URL}/projectcreate`],
+    ['library', `${CONSOLE_URL}/apis/library/drive.googleapis.com`],
+    ['auth', `${CONSOLE_URL}/auth/overview`],
+    ['scopes', `${CONSOLE_URL}/auth/scopes`],
+    ['clients', `${CONSOLE_URL}/auth/clients`],
   ]);
+  const setupSteps = [
+    'admin.google_drive_setup_project',
+    'admin.google_drive_setup_api',
+    'admin.google_drive_setup_consent',
+    'admin.google_drive_setup_scope',
+    'admin.google_drive_setup_client',
+    'admin.google_drive_setup_copy',
+  ] as const;
 </script>
 
 <div>
@@ -36,7 +45,20 @@
           <Text fontWeight="semi-bold">{$t('admin.google_drive_setup_title')}</Text>
           <ol class="mt-2 list-decimal space-y-1 ps-5">
             {#each setupSteps as step (step)}
-              <li><Text size="small">{step}</Text></li>
+              <li>
+                <Text size="small">
+                  <FormatMessage key={step}>
+                    {#snippet children({ tag, message })}
+                      {const href = $derived(tag ? setupLinks.get(tag) : undefined)}
+                      {#if href}
+                        <Link {href} target="_blank" rel="noopener noreferrer">{message}</Link>
+                      {:else}
+                        {message}
+                      {/if}
+                    {/snippet}
+                  </FormatMessage>
+                </Text>
+              </li>
             {/each}
           </ol>
           <code class="mt-2 block rounded-lg bg-gray-100 p-2 text-xs break-all select-all dark:bg-gray-800">
