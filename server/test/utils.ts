@@ -74,6 +74,7 @@ import { SyncCheckpointRepository } from 'src/repositories/sync-checkpoint.repos
 import { SyncRepository } from 'src/repositories/sync.repository.js';
 import { SystemMetadataRepository } from 'src/repositories/system-metadata.repository.js';
 import { TagRepository } from 'src/repositories/tag.repository.js';
+import { GoogleDriveRepository } from 'src/repositories/google-drive.repository.js';
 import { TelegramRepository } from 'src/repositories/telegram.repository.js';
 import { TelemetryRepository } from 'src/repositories/telemetry.repository.js';
 import { TrashRepository } from 'src/repositories/trash.repository.js';
@@ -291,6 +292,7 @@ export type ServiceOverrides = {
   personUser: PersonUserRepository;
   plugin: PluginRepository;
   process: ProcessRepository;
+  googleDrive: GoogleDriveRepository;
   resource: ResourceRepository;
   search: SearchRepository;
   serverInfo: ServerInfoRepository;
@@ -402,6 +404,7 @@ export const getMocks = () => {
     // eslint-disable-next-line no-sparse-arrays
     tag: automock(TagRepository, { args: [, loggerMock], strict: false }),
     telegram: automock(TelegramRepository, { args: [loggerMock] }),
+    googleDrive: automock(GoogleDriveRepository, { args: [loggerMock] }),
     telemetry: newTelemetryRepositoryMock(),
     trash: automock(TrashRepository),
     user: automock(UserRepository, { strict: false }),
@@ -480,6 +483,7 @@ export const newTestService = <T extends BaseService>(
     overrides.personUser || (mocks.personUser as As<PersonUserRepository>),
     overrides.plugin || (mocks.plugin as As<PluginRepository>),
     overrides.process || (mocks.process as As<ProcessRepository>),
+    overrides.googleDrive || (mocks.googleDrive as As<GoogleDriveRepository>),
     overrides.resource || (mocks.resource as As<ResourceRepository>),
     overrides.search || (mocks.search as As<SearchRepository>),
     overrides.serverInfo || (mocks.serverInfo as As<ServerInfoRepository>),

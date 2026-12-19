@@ -3,7 +3,14 @@ import { DateTime } from 'luxon';
 import { SALT_ROUNDS } from 'src/constants.js';
 import { UserAdmin } from 'src/database.js';
 import { AuthDto, SignUpDto } from 'src/dtos/auth.dto.js';
-import { AuthChallengeType, AuthType, Permission, SystemMetadataKey } from 'src/enum.js';
+import {
+  AuthChallengeType,
+  AuthType,
+  NotificationLevel,
+  NotificationType,
+  Permission,
+  SystemMetadataKey,
+} from 'src/enum.js';
 import { Resource } from 'src/resource-paths.js';
 import { AuthService } from 'src/services/auth.service.js';
 import type { UserMetadataItem } from 'src/types.js';
@@ -91,6 +98,78 @@ describe(AuthService.name, () => {
       });
 
       expect(mocks.user.getByEmail).toHaveBeenCalledTimes(1);
+      expect(mocks.notification.create).not.toHaveBeenCalled();
+    });
+
+    describe('Telegram link suggestion', () => {
+      const user = UserFactory.create({ password: 'immich_password' });
+      const setup = (telegramUsers: Record<string, string> = {}) => {
+        const config = {
+          oauth: { enabled: true, issuerUrl: 'https://oauth.telegram.org' },
+          telegram: { enabled: true, botToken: 'token', apiUrl: '' },
+        };
+        mocks.systemMetadata.get.mockImplementation((key) =>
+          Promise.resolve(
+            (key === SystemMetadataKey.SystemConfig
+              ? config
+              : key === SystemMetadataKey.TelegramUsers
+                ? telegramUsers
+                : undefined) as any,
+          ),
+        );
+        mocks.user.getByEmail.mockResolvedValue(user);
+        mocks.session.create.mockResolvedValue(SessionFactory.create());
+        mocks.notification.search.mockResolvedValue([]);
+        mocks.notification.create.mockResolvedValue({
+          id: 'notification-id',
+          createdAt: new Date(),
+          level: NotificationLevel.Info,
+          type: NotificationType.Custom,
+          title: 'title',
+          description: 'description',
+          data: null,
+          readAt: null,
+        } as any);
+      };
+
+      it('should suggest linking Telegram to a user without it', async () => {
+        setup();
+
+        await sut.login(dto, loginDetails);
+
+        expect(mocks.notification.create).toHaveBeenCalledWith(
+          expect.objectContaining({
+            userId: user.id,
+            type: NotificationType.Custom,
+            data: { kind: 'telegramLink', path: '/user-settings?isOpen=oauth' },
+          }),
+        );
+        expect(mocks.event.emit).toHaveBeenCalledWith('NotificationCreate', expect.anything());
+      });
+
+      it('should not suggest it to a user who linked Telegram', async () => {
+        setup({ '42': user.id });
+
+        await sut.login(dto, loginDetails);
+
+        expect(mocks.notification.create).not.toHaveBeenCalled();
+      });
+
+      it('should not repeat an unread suggestion', async () => {
+        setup();
+        mocks.notification.search.mockResolvedValue([{ data: { kind: 'telegramLink' } }] as any);
+
+        await sut.login(dto, loginDetails);
+
+        expect(mocks.notification.create).not.toHaveBeenCalled();
+      });
+
+      it('should still log the user in when the suggestion fails', async () => {
+        setup();
+        mocks.notification.search.mockRejectedValue(new Error('database down'));
+
+        await expect(sut.login(dto, loginDetails)).resolves.toEqual(expect.objectContaining({ userId: user.id }));
+      });
     });
   });
 

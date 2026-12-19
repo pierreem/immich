@@ -1,8 +1,9 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { IncomingMessage } from 'node:http';
-import { PassThrough, Readable } from 'node:stream';
+import { PassThrough, Readable, Writable } from 'node:stream';
 import { StorageCore } from 'src/cores/storage.core.js';
 import { GooglePhotosImportStatus, JobName, JobStatus, NotificationLevel, SystemMetadataKey } from 'src/enum.js';
+import { GoogleDriveApiError } from 'src/repositories/google-drive.repository.js';
 import {
   GooglePhotosImportService,
   IMMICH_GO_COMMAND,
@@ -14,6 +15,14 @@ import { AuthFactory } from 'test/factories/auth.factory.js';
 import { ServiceMocks, newTestService } from 'test/utils.js';
 
 const FILE_ID = '0123abcd-0000-4000-8000-000000000001';
+const DRIVE_FILE_ID = 'drive-file-1';
+const REDIRECT_URI = 'https://photos.example.com/api/google-photos-import/drive/callback';
+const NO_DRIVE = { available: false, connected: false };
+
+const driveState = (status = GooglePhotosImportStatus.Downloading): GooglePhotosImportState => ({
+  status,
+  files: [{ id: FILE_ID, name: 'takeout-001.zip', size: 100, driveFileId: DRIVE_FILE_ID }],
+});
 
 const IMMICH_GO_REPORT = `Immich read 100%, Assets found: 3, Upload errors: 0, Uploaded 2
 
@@ -47,6 +56,11 @@ describe(GooglePhotosImportService.name, () => {
     ];
   const setUserState = (state: GooglePhotosImportState) => {
     store[SystemMetadataKey.GooglePhotosImports] = { [auth.user.id]: state };
+  };
+  const connect = () => {
+    store[SystemMetadataKey.GoogleDriveAccounts] = {
+      [auth.user.id]: { refreshToken: 'refresh-token', email: 'me@example.com' },
+    };
   };
   const uploadedState = (status = GooglePhotosImportStatus.Pending): GooglePhotosImportState => ({
     status,
@@ -117,6 +131,7 @@ describe(GooglePhotosImportService.name, () => {
         status: GooglePhotosImportStatus.Pending,
         files: [],
         imported: [],
+        drive: NO_DRIVE,
       });
     });
 
@@ -126,8 +141,9 @@ describe(GooglePhotosImportService.name, () => {
 
       await expect(sut.getStatus(auth)).resolves.toEqual({
         status: GooglePhotosImportStatus.Pending,
-        files: [{ id: FILE_ID, name: 'takeout-001.zip', size: 100, uploaded: 40 }],
+        files: [{ id: FILE_ID, name: 'takeout-001.zip', size: 100, uploaded: 40, fromDrive: false }],
         imported: [],
+        drive: NO_DRIVE,
       });
       expect(mocks.storage.stat).toHaveBeenCalledWith(filePath);
     });
@@ -140,6 +156,7 @@ describe(GooglePhotosImportService.name, () => {
         name: 'takeout-001.zip',
         size: 100,
         uploaded: 0,
+        fromDrive: false,
       });
 
       expect(mocks.storage.mkdirSync).toHaveBeenCalledWith(folder);
@@ -312,6 +329,217 @@ describe(GooglePhotosImportService.name, () => {
 
       await expect(sut.handleImport({ userId: auth.user.id })).resolves.toBe(JobStatus.Skipped);
       expect(mocks.process.runCommand).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Google Drive', () => {
+    const driveConfig = { googleDrive: { enabled: true, clientId: 'client-id', clientSecret: 'client-secret' } };
+
+    beforeEach(() => {
+      store[SystemMetadataKey.SystemConfig] = driveConfig;
+      mocks.googleDrive.refreshAccessToken.mockResolvedValue('access-token');
+    });
+
+    it('should report the Drive connection', async () => {
+      connect();
+
+      await expect(sut.getStatus(auth)).resolves.toEqual(
+        expect.objectContaining({ drive: { available: true, connected: true, email: 'me@example.com' } }),
+      );
+    });
+
+    it('should start the authorization with a one-time state', async () => {
+      mocks.googleDrive.getAuthorizeUrl.mockReturnValue('https://accounts.google.com/consent');
+
+      await expect(sut.authorizeDrive(auth, { redirectUri: REDIRECT_URI })).resolves.toEqual({
+        url: 'https://accounts.google.com/consent',
+      });
+
+      expect(mocks.googleDrive.getAuthorizeUrl).toHaveBeenCalledWith(
+        { clientId: 'client-id', clientSecret: 'client-secret' },
+        REDIRECT_URI,
+        'secret',
+      );
+      expect(store[SystemMetadataKey.GoogleDriveAccounts]).toEqual({
+        [auth.user.id]: expect.objectContaining({ pendingState: 'secret', pendingRedirectUri: REDIRECT_URI }),
+      });
+    });
+
+    it('should refuse another redirect path', async () => {
+      await expect(sut.authorizeDrive(auth, { redirectUri: 'https://evil.example.com/steal' })).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+    });
+
+    it('should refuse to connect when the administrator did not configure it', async () => {
+      store[SystemMetadataKey.SystemConfig] = {};
+
+      await expect(sut.authorizeDrive(auth, { redirectUri: REDIRECT_URI })).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('should save the refresh token when Google calls back', async () => {
+      store[SystemMetadataKey.GoogleDriveAccounts] = {
+        [auth.user.id]: {
+          pendingState: 'state',
+          pendingRedirectUri: REDIRECT_URI,
+          pendingExpiresAt: new Date(Date.now() + 60_000).toISOString(),
+        },
+      };
+      mocks.googleDrive.exchangeCode.mockResolvedValue({ accessToken: 'access', refreshToken: 'refresh' });
+      mocks.googleDrive.getEmail.mockResolvedValue('me@example.com');
+
+      await expect(sut.handleDriveCallback({ code: 'code', state: 'state' })).resolves.toBe(
+        'https://photos.example.com/user-settings?isOpen=google-photos-import&googleDrive=connected',
+      );
+      expect(mocks.googleDrive.exchangeCode).toHaveBeenCalledWith(expect.anything(), REDIRECT_URI, 'code');
+      expect(store[SystemMetadataKey.GoogleDriveAccounts]).toEqual({
+        [auth.user.id]: { refreshToken: 'refresh', email: 'me@example.com' },
+      });
+    });
+
+    it('should reject an unknown state', async () => {
+      await expect(sut.handleDriveCallback({ code: 'code', state: 'unknown' })).resolves.toBe(
+        '/user-settings?isOpen=google-photos-import&googleDrive=error',
+      );
+      expect(mocks.googleDrive.exchangeCode).not.toHaveBeenCalled();
+    });
+
+    it('should reject an expired state', async () => {
+      store[SystemMetadataKey.GoogleDriveAccounts] = {
+        [auth.user.id]: {
+          pendingState: 'state',
+          pendingRedirectUri: REDIRECT_URI,
+          pendingExpiresAt: new Date(Date.now() - 1000).toISOString(),
+        },
+      };
+
+      await expect(sut.handleDriveCallback({ code: 'code', state: 'state' })).resolves.toContain('googleDrive=error');
+      expect(mocks.googleDrive.exchangeCode).not.toHaveBeenCalled();
+    });
+
+    it('should disconnect and revoke the token', async () => {
+      connect();
+      mocks.googleDrive.revoke.mockResolvedValue();
+
+      await sut.disconnectDrive(auth);
+
+      expect(mocks.googleDrive.revoke).toHaveBeenCalledWith('refresh-token');
+      expect(store[SystemMetadataKey.GoogleDriveAccounts]).toEqual({});
+    });
+
+    it('should forget an expired connection', async () => {
+      connect();
+      mocks.googleDrive.refreshAccessToken.mockRejectedValue(
+        new GoogleDriveApiError(400, '{"error": "invalid_grant"}'),
+      );
+
+      await expect(sut.getDriveFiles(auth)).rejects.toBeInstanceOf(BadRequestException);
+      expect(store[SystemMetadataKey.GoogleDriveAccounts]).toEqual({});
+    });
+
+    it('should queue the download of the selected archives', async () => {
+      connect();
+      mocks.googleDrive.getFile.mockResolvedValue({
+        id: DRIVE_FILE_ID,
+        name: 'takeout-001.zip',
+        size: 100,
+        createdTime: '2026-12-01T00:00:00.000Z',
+      });
+
+      const result = await sut.importDriveFiles(auth, { fileIds: [DRIVE_FILE_ID] });
+
+      expect(result.status).toBe(GooglePhotosImportStatus.Downloading);
+      expect(result.files).toEqual([expect.objectContaining({ name: 'takeout-001.zip', fromDrive: true })]);
+      expect(mocks.storage.createOrOverwriteFile).toHaveBeenCalledWith(filePath, Buffer.alloc(0));
+      expect(userState()?.files).toEqual([
+        { id: FILE_ID, name: 'takeout-001.zip', size: 100, driveFileId: DRIVE_FILE_ID },
+      ]);
+      expect(mocks.job.queue).toHaveBeenCalledWith({
+        name: JobName.GooglePhotosDriveDownload,
+        data: { userId: auth.user.id },
+      });
+    });
+
+    it('should refuse a file that is not a Takeout archive', async () => {
+      connect();
+      mocks.googleDrive.getFile.mockResolvedValue({
+        id: DRIVE_FILE_ID,
+        name: 'holidays.zip',
+        size: 100,
+        createdTime: '2026-12-01T00:00:00.000Z',
+      });
+
+      await expect(sut.importDriveFiles(auth, { fileIds: [DRIVE_FILE_ID] })).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(mocks.job.queue).not.toHaveBeenCalled();
+    });
+
+    it('should download the missing bytes, then queue the import', async () => {
+      connect();
+      setUserState(driveState());
+      mocks.storage.stat.mockResolvedValueOnce({ size: 40 } as any).mockResolvedValue({ size: 100 } as any);
+      mocks.googleDrive.download.mockResolvedValue(Readable.from([Buffer.alloc(60)]));
+      mocks.storage.createWriteStream.mockReturnValue(new Writable({ write: (_chunk, _encoding, done) => done() }));
+
+      await expect(sut.handleDriveDownload({ userId: auth.user.id })).resolves.toBe(JobStatus.Success);
+
+      expect(mocks.googleDrive.download).toHaveBeenCalledWith('access-token', DRIVE_FILE_ID, 40, expect.anything());
+      expect(mocks.storage.createWriteStream).toHaveBeenCalledWith(filePath, { flags: 'a' });
+      expect(userState()?.status).toBe(GooglePhotosImportStatus.Queued);
+      expect(mocks.job.queue).toHaveBeenCalledWith({
+        name: JobName.GooglePhotosImport,
+        data: { userId: auth.user.id },
+      });
+    });
+
+    it('should report a failed download', async () => {
+      connect();
+      setUserState(driveState());
+      mocks.storage.stat.mockResolvedValue({ size: 0 } as any);
+      mocks.googleDrive.refreshAccessToken.mockRejectedValue(
+        new GoogleDriveApiError(400, '{"error": "invalid_grant"}'),
+      );
+
+      await expect(sut.handleDriveDownload({ userId: auth.user.id })).resolves.toBe(JobStatus.Failed);
+
+      expect(userState()).toEqual(
+        expect.objectContaining({ status: GooglePhotosImportStatus.Failed, error: expect.stringContaining('expired') }),
+      );
+      expect(mocks.notification.create).toHaveBeenCalledWith(
+        expect.objectContaining({ level: NotificationLevel.Error }),
+      );
+    });
+
+    it('should resume the download when retrying', async () => {
+      connect();
+      setUserState(driveState(GooglePhotosImportStatus.Failed));
+      mocks.storage.stat.mockResolvedValue({ size: 40 } as any);
+
+      await expect(sut.start(auth)).resolves.toEqual(
+        expect.objectContaining({ status: GooglePhotosImportStatus.Downloading }),
+      );
+      expect(mocks.job.queue).toHaveBeenCalledWith({
+        name: JobName.GooglePhotosDriveDownload,
+        data: { userId: auth.user.id },
+      });
+    });
+
+    it('should resume downloads and imports interrupted by a restart', async () => {
+      store[SystemMetadataKey.GooglePhotosImports] = {
+        'user-1': driveState(),
+        'user-2': driveState(GooglePhotosImportStatus.Running),
+        'user-3': driveState(GooglePhotosImportStatus.Completed),
+      };
+
+      await sut.onBootstrap();
+
+      expect(mocks.job.queue).toHaveBeenCalledTimes(2);
+      expect(mocks.job.queue).toHaveBeenCalledWith({
+        name: JobName.GooglePhotosDriveDownload,
+        data: { userId: 'user-1' },
+      });
+      expect(mocks.job.queue).toHaveBeenCalledWith({ name: JobName.GooglePhotosImport, data: { userId: 'user-2' } });
     });
   });
 });

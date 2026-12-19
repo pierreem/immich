@@ -52,6 +52,7 @@ import { SyncCheckpointRepository } from 'src/repositories/sync-checkpoint.repos
 import { SyncRepository } from 'src/repositories/sync.repository.js';
 import { SystemMetadataRepository } from 'src/repositories/system-metadata.repository.js';
 import { TagRepository } from 'src/repositories/tag.repository.js';
+import { GoogleDriveRepository } from 'src/repositories/google-drive.repository.js';
 import { TelegramRepository } from 'src/repositories/telegram.repository.js';
 import { TelemetryRepository } from 'src/repositories/telemetry.repository.js';
 import { TrashRepository } from 'src/repositories/trash.repository.js';
@@ -106,6 +107,7 @@ export const repositories = [
   PersonUserRepository,
   PluginRepository,
   ProcessRepository,
+  GoogleDriveRepository,
   ResourceRepository,
   SearchRepository,
   SessionRepository,

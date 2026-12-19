@@ -17,6 +17,7 @@
     mdiFileCheckOutline,
     mdiFileDocumentOutline,
     mdiFolderOutline,
+    mdiGoogleDrive,
     mdiImageOutline,
     mdiLockOutline,
     mdiMapMarkerOutline,
@@ -35,6 +36,7 @@
   import AuthSettings from './AuthSettings.svelte';
   import BackupSettings from './BackupSettings.svelte';
   import FFmpegSettings from './FFmpegSettings.svelte';
+  import GoogleDriveSettings from './GoogleDriveSettings.svelte';
   import ImageSettings from './ImageSettings.svelte';
   import IntegrityChecksSettings from './IntegrityChecksSettings.svelte';
   import JobSettings from './JobSettings.svelte';
@@ -165,6 +167,13 @@
       subtitle: $t('admin.storage_template_settings_description'),
       key: 'storage-template',
       icon: mdiFolderOutline,
+    },
+    {
+      component: GoogleDriveSettings,
+      title: $t('admin.google_drive_settings'),
+      subtitle: $t('admin.google_drive_settings_description'),
+      key: 'google-drive',
+      icon: mdiGoogleDrive,
     },
     {
       component: TelegramSettings,

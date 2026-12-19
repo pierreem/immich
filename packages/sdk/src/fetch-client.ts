@@ -1,6 +1,6 @@
 /**
  * Immich
- * 4.0.0-spe14
+ * 4.0.0-spe15
  * DO NOT MODIFY - This file has been generated using oazapfts.
  * See https://www.npmjs.com/package/oazapfts
  */
@@ -111,6 +111,14 @@ export type AdminConfigFFmpegDto = {
     transcode: TranscodePolicy;
     /** Two pass */
     twoPass: boolean;
+};
+export type AdminConfigGoogleDriveDto = {
+    /** Google OAuth client ID */
+    clientId: string;
+    /** Google OAuth client secret */
+    clientSecret: string;
+    /** Enabled */
+    enabled: boolean;
 };
 export type AdminConfigGeneratedFullsizeImageDto = {
     effort: ImageEffort;
@@ -456,6 +464,7 @@ export type AdminConfigUserDto = {
 export type AdminConfigDto = {
     backup: AdminConfigBackupsDto;
     ffmpeg: AdminConfigFFmpegDto;
+    googleDrive: AdminConfigGoogleDriveDto;
     image: AdminConfigImageDto;
     integrityChecks: AdminConfigIntegrityChecksDto;
     job: AdminConfigJobDto;
@@ -1911,7 +1920,17 @@ export type FaceDto = {
     /** Face ID */
     id: string;
 };
+export type GooglePhotosImportDriveDto = {
+    /** Whether the administrator configured the Google Drive import */
+    available: boolean;
+    /** Whether the user connected a Google Drive account */
+    connected: boolean;
+    /** Email address of the connected Google account */
+    email?: string;
+};
 export type GooglePhotosImportFileDto = {
+    /** Whether the server downloads this archive from Google Drive */
+    fromDrive: boolean;
     /** File ID */
     id: string;
     /** Original file name */
@@ -1940,6 +1959,8 @@ export type GooglePhotosImportCountsDto = {
     uploaded: number;
 };
 export type GooglePhotosImportResponseDto = {
+    /** Google Drive connection */
+    drive: GooglePhotosImportDriveDto;
     /** Error message of a failed import */
     error?: string;
     /** Uploaded Google Takeout archives */
@@ -1953,6 +1974,28 @@ export type GooglePhotosImportResponseDto = {
     /** When the import started */
     startedAt?: string;
     status: GooglePhotosImportStatus;
+};
+export type GoogleDriveAuthorizeDto = {
+    /** Callback URL registered in the Google OAuth client */
+    redirectUri: string;
+};
+export type GoogleDriveAuthorizeResponseDto = {
+    /** Google consent page to open */
+    url: string;
+};
+export type GoogleDriveFileDto = {
+    /** When the file was added to Google Drive */
+    createdTime: string;
+    /** Google Drive file ID */
+    id: string;
+    /** File name */
+    name: string;
+    /** File size in bytes */
+    size: number;
+};
+export type GoogleDriveImportDto = {
+    /** Google Drive IDs of the Google Takeout archives to import */
+    fileIds: string[];
 };
 export type GooglePhotosImportFileCreateDto = {
     /** Original file name of the Google Takeout archive */
@@ -5981,6 +6024,72 @@ export function getGooglePhotosImport(opts?: Oazapfts.RequestOpts) {
     }));
 }
 /**
+ * Disconnect Google Drive
+ */
+export function disconnectGoogleDrive(opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchText("/google-photos-import/drive", {
+        ...opts,
+        method: "DELETE"
+    }));
+}
+/**
+ * Connect Google Drive
+ */
+export function authorizeGoogleDrive({ googleDriveAuthorizeDto }: {
+    googleDriveAuthorizeDto: GoogleDriveAuthorizeDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 201;
+        data: GoogleDriveAuthorizeResponseDto;
+    }>("/google-photos-import/drive/authorize", oazapfts.json({
+        ...opts,
+        method: "POST",
+        body: googleDriveAuthorizeDto
+    })));
+}
+/**
+ * Finish the Google Drive connection
+ */
+export function googleDriveCallback({ code, error, state }: {
+    code?: string;
+    error?: string;
+    state?: string;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchText(`/google-photos-import/drive/callback${QS.query(QS.explode({
+        code,
+        error,
+        state
+    }))}`, {
+        ...opts
+    }));
+}
+/**
+ * List the Google Takeout archives in Google Drive
+ */
+export function getGoogleDriveFiles(opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: GoogleDriveFileDto[];
+    }>("/google-photos-import/drive/files", {
+        ...opts
+    }));
+}
+/**
+ * Import Google Takeout archives from Google Drive
+ */
+export function importGoogleDriveFiles({ googleDriveImportDto }: {
+    googleDriveImportDto: GoogleDriveImportDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 201;
+        data: GooglePhotosImportResponseDto;
+    }>("/google-photos-import/drive/import", oazapfts.json({
+        ...opts,
+        method: "POST",
+        body: googleDriveImportDto
+    })));
+}
+/**
  * Add a Google Takeout archive
  */
 export function addGooglePhotosImportFile({ googlePhotosImportFileCreateDto }: {
@@ -9131,6 +9240,7 @@ export enum SourceType {
 }
 export enum GooglePhotosImportStatus {
     Pending = "pending",
+    Downloading = "downloading",
     Queued = "queued",
     Running = "running",
     Completed = "completed",
@@ -9265,6 +9375,7 @@ export enum JobName {
     SendMail = "SendMail",
     SendApprise = "SendApprise",
     GooglePhotosImport = "GooglePhotosImport",
+    GooglePhotosDriveDownload = "GooglePhotosDriveDownload",
     SidecarQueueAll = "SidecarQueueAll",
     SidecarCheck = "SidecarCheck",
     SidecarWrite = "SidecarWrite",

@@ -401,6 +401,7 @@ export type JobItem =
   | { name: JobName.SendMail; data: IEmailJob }
   | { name: JobName.SendApprise; data: IAppriseJob }
   | { name: JobName.GooglePhotosImport; data: IGooglePhotosImportJob }
+  | { name: JobName.GooglePhotosDriveDownload; data: IGooglePhotosImportJob }
   | { name: JobName.NotifyAlbumInvite; data: INotifyAlbumInviteJob }
   | { name: JobName.NotifyAlbumUpdate; data: INotifyAlbumUpdateJob }
   | { name: JobName.NotifyUserSignup; data: INotifySignupJob }
@@ -536,6 +537,7 @@ export interface SystemMetadata extends Record<SystemMetadataKey, Record<string,
   [SystemMetadataKey.TelegramInvitations]: Record<string, TelegramInvitation>;
   [SystemMetadataKey.TelegramNotifications]: Record<string, TelegramNotificationSettings>;
   [SystemMetadataKey.GooglePhotosImports]: Record<string, GooglePhotosImportState>;
+  [SystemMetadataKey.GoogleDriveAccounts]: Record<string, GoogleDriveAccount>;
 }
 
 export type TelegramInvitedChat = { invitedBy: string; title: string };
@@ -546,7 +548,14 @@ export interface IGooglePhotosImportJob extends IBaseJob {
   userId: string;
 }
 
-export type GooglePhotosImportFile = { id: string; name: string; size: number };
+export type GooglePhotosImportFile = { id: string; name: string; size: number; driveFileId?: string };
+export type GoogleDriveAccount = {
+  refreshToken?: string;
+  email?: string;
+  pendingState?: string;
+  pendingRedirectUri?: string;
+  pendingExpiresAt?: string;
+};
 export type GooglePhotosImportedFile = { name: string; size: number; importedAt: string };
 export type GooglePhotosImportCounts = { found: number; uploaded: number; duplicates: number; errors: number };
 export type GooglePhotosImportState = {

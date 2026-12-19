@@ -51,6 +51,15 @@
         break;
       }
 
+      case NotificationType.Custom: {
+        const data = typeof notification.data === 'string' ? JSON.parse(notification.data) : notification.data;
+        if (typeof data?.path === 'string' && data.path.startsWith('/') && !data.path.startsWith('//')) {
+          await goto(data.path);
+        }
+
+        break;
+      }
+
       default: {
         break;
       }

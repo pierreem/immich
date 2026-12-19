@@ -304,6 +304,7 @@ const adminConfig = (overrides: Partial<ResponseOf<'getAdminConfig'>> = {}): Res
   templates: { email: { welcomeTemplate: '', albumInviteTemplate: '', albumUpdateTemplate: '' } },
   user: { deleteDelay: 7 },
   telegram: { enabled: false, botToken: '', apiUrl: '' },
+  googleDrive: { enabled: false, clientId: '', clientSecret: '' },
   ...overrides,
 });
 

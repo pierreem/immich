@@ -7717,6 +7717,236 @@
         "x-immich-permission": "asset.upload"
       }
     },
+    "/google-photos-import/drive": {
+      "delete": {
+        "description": "Revoke and forget the Google Drive authorization of the user.",
+        "operationId": "disconnectGoogleDrive",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Disconnect Google Drive",
+        "tags": [
+          "Google Photos import"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4"
+          }
+        ],
+        "x-immich-permission": "asset.upload"
+      }
+    },
+    "/google-photos-import/drive/authorize": {
+      "post": {
+        "description": "Start the Google authorization that lets the server read the Google Takeout archives saved in Drive.",
+        "operationId": "authorizeGoogleDrive",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleDriveAuthorizeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleDriveAuthorizeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Connect Google Drive",
+        "tags": [
+          "Google Photos import"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4"
+          }
+        ],
+        "x-immich-permission": "asset.upload"
+      }
+    },
+    "/google-photos-import/drive/callback": {
+      "get": {
+        "description": "Google redirects here after the authorization, then the user is sent back to the account settings.",
+        "operationId": "googleDriveCallback",
+        "parameters": [
+          {
+            "description": "Authorization code returned by Google",
+            "in": "query",
+            "name": "code",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Error returned by Google",
+            "in": "query",
+            "name": "error",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "State given when the authorization started",
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Finish the Google Drive connection",
+        "tags": [
+          "Google Photos import"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4"
+          }
+        ]
+      }
+    },
+    "/google-photos-import/drive/files": {
+      "get": {
+        "description": "List the takeout-*.zip files of the connected Google Drive.",
+        "operationId": "getGoogleDriveFiles",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GoogleDriveFileDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "List the Google Takeout archives in Google Drive",
+        "tags": [
+          "Google Photos import"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4"
+          }
+        ],
+        "x-immich-permission": "asset.upload"
+      }
+    },
+    "/google-photos-import/drive/import": {
+      "post": {
+        "description": "Download the selected archives from Google Drive to the server, then import them.",
+        "operationId": "importGoogleDriveFiles",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleDriveImportDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GooglePhotosImportResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Import Google Takeout archives from Google Drive",
+        "tags": [
+          "Google Photos import"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4"
+          }
+        ],
+        "x-immich-permission": "asset.upload"
+      }
+    },
     "/google-photos-import/files": {
       "post": {
         "description": "Declare a Google Takeout archive before uploading its content in chunks.",
@@ -20115,7 +20345,7 @@
     "contact": {},
     "description": "Immich API",
     "title": "Immich",
-    "version": "4.0.0-spe14"
+    "version": "4.0.0-spe15"
   },
   "tags": [
     {
@@ -20535,6 +20765,9 @@
           "ffmpeg": {
             "$ref": "#/components/schemas/AdminConfigFFmpegDto"
           },
+          "googleDrive": {
+            "$ref": "#/components/schemas/AdminConfigGoogleDriveDto"
+          },
           "image": {
             "$ref": "#/components/schemas/AdminConfigImageDto"
           },
@@ -20608,6 +20841,7 @@
         "required": [
           "backup",
           "ffmpeg",
+          "googleDrive",
           "image",
           "integrityChecks",
           "job",
@@ -20975,6 +21209,28 @@
           "format",
           "quality",
           "size"
+        ],
+        "type": "object"
+      },
+      "AdminConfigGoogleDriveDto": {
+        "properties": {
+          "clientId": {
+            "description": "Google OAuth client ID",
+            "type": "string"
+          },
+          "clientSecret": {
+            "description": "Google OAuth client secret",
+            "type": "string"
+          },
+          "enabled": {
+            "description": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "clientId",
+          "clientSecret",
+          "enabled"
         ],
         "type": "object"
       },
@@ -25007,6 +25263,77 @@
         },
         "type": "object"
       },
+      "GoogleDriveAuthorizeDto": {
+        "properties": {
+          "redirectUri": {
+            "description": "Callback URL registered in the Google OAuth client",
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "redirectUri"
+        ],
+        "type": "object"
+      },
+      "GoogleDriveAuthorizeResponseDto": {
+        "properties": {
+          "url": {
+            "description": "Google consent page to open",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "GoogleDriveFileDto": {
+        "properties": {
+          "createdTime": {
+            "description": "When the file was added to Google Drive",
+            "type": "string"
+          },
+          "id": {
+            "description": "Google Drive file ID",
+            "type": "string"
+          },
+          "name": {
+            "description": "File name",
+            "type": "string"
+          },
+          "size": {
+            "description": "File size in bytes",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "createdTime",
+          "id",
+          "name",
+          "size"
+        ],
+        "type": "object"
+      },
+      "GoogleDriveImportDto": {
+        "properties": {
+          "fileIds": {
+            "description": "Google Drive IDs of the Google Takeout archives to import",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "fileIds"
+        ],
+        "type": "object"
+      },
       "GooglePhotosImportCountsDto": {
         "properties": {
           "duplicates": {
@@ -25042,6 +25369,27 @@
         ],
         "type": "object"
       },
+      "GooglePhotosImportDriveDto": {
+        "properties": {
+          "available": {
+            "description": "Whether the administrator configured the Google Drive import",
+            "type": "boolean"
+          },
+          "connected": {
+            "description": "Whether the user connected a Google Drive account",
+            "type": "boolean"
+          },
+          "email": {
+            "description": "Email address of the connected Google account",
+            "type": "string"
+          }
+        },
+        "required": [
+          "available",
+          "connected"
+        ],
+        "type": "object"
+      },
       "GooglePhotosImportFileCreateDto": {
         "properties": {
           "name": {
@@ -25065,6 +25413,10 @@
       },
       "GooglePhotosImportFileDto": {
         "properties": {
+          "fromDrive": {
+            "description": "Whether the server downloads this archive from Google Drive",
+            "type": "boolean"
+          },
           "id": {
             "description": "File ID",
             "format": "uuid",
@@ -25089,6 +25441,7 @@
           }
         },
         "required": [
+          "fromDrive",
           "id",
           "name",
           "size",
@@ -25098,6 +25451,10 @@
       },
       "GooglePhotosImportResponseDto": {
         "properties": {
+          "drive": {
+            "$ref": "#/components/schemas/GooglePhotosImportDriveDto",
+            "description": "Google Drive connection"
+          },
           "error": {
             "description": "Error message of a failed import",
             "type": "string"
@@ -25133,6 +25490,7 @@
           }
         },
         "required": [
+          "drive",
           "files",
           "imported",
           "status"
@@ -25143,6 +25501,7 @@
         "description": "Google Photos import status",
         "enum": [
           "pending",
+          "downloading",
           "queued",
           "running",
           "completed",
@@ -25404,6 +25763,7 @@
           "SendMail",
           "SendApprise",
           "GooglePhotosImport",
+          "GooglePhotosDriveDownload",
           "SidecarQueueAll",
           "SidecarCheck",
           "SidecarWrite",

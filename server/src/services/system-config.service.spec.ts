@@ -256,6 +256,11 @@ const updatedConfig = Object.freeze<SystemConfig>({
     botToken: '',
     apiUrl: '',
   },
+  googleDrive: {
+    enabled: false,
+    clientId: '',
+    clientSecret: '',
+  },
   notifications: {
     smtp: {
       enabled: false,

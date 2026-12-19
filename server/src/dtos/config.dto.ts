@@ -486,6 +486,13 @@ const AdminConfigSchemaWithVisibility = z
         ),
       })
       .meta({ id: 'AdminConfigTelegramDto' }),
+    googleDrive: z
+      .object({
+        enabled: configBool.describe('Enabled'),
+        clientId: z.string().describe('Google OAuth client ID'),
+        clientSecret: z.string().describe('Google OAuth client secret'),
+      })
+      .meta({ id: 'AdminConfigGoogleDriveDto' }),
   })
   .describe('Configuration properties that are visible to the admin')
   .meta({ id: 'AdminConfigDto' });
@@ -849,6 +856,11 @@ export const defaults = Object.freeze<SystemConfig>({
     enabled: false,
     botToken: '',
     apiUrl: '',
+  },
+  googleDrive: {
+    enabled: false,
+    clientId: '',
+    clientSecret: '',
   },
   passkey: {
     enabled: true,

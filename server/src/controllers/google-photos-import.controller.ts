@@ -1,9 +1,27 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put, Query, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Put,
+  Query,
+  Redirect,
+  Req,
+} from '@nestjs/common';
 import { ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { type Request } from 'express';
 import { Endpoint, HistoryBuilder } from 'src/decorators.js';
 import type { AuthDto } from 'src/dtos/auth.dto.js';
 import {
+  GoogleDriveAuthorizeDto,
+  GoogleDriveAuthorizeResponseDto,
+  GoogleDriveCallbackDto,
+  GoogleDriveFileDto,
+  GoogleDriveImportDto,
   GooglePhotosImportChunkDto,
   GooglePhotosImportFileCreateDto,
   GooglePhotosImportFileDto,
@@ -96,5 +114,68 @@ export class GooglePhotosImportController {
   })
   resetGooglePhotosImport(@Auth() auth: AuthDto): Promise<void> {
     return this.service.reset(auth);
+  }
+
+  @Post('drive/authorize')
+  @Authenticated({ permission: Permission.AssetUpload })
+  @Endpoint({
+    summary: 'Connect Google Drive',
+    description: 'Start the Google authorization that lets the server read the Google Takeout archives saved in Drive.',
+    history: new HistoryBuilder().added('v4'),
+  })
+  authorizeGoogleDrive(
+    @Auth() auth: AuthDto,
+    @Body() dto: GoogleDriveAuthorizeDto,
+  ): Promise<GoogleDriveAuthorizeResponseDto> {
+    return this.service.authorizeDrive(auth, dto);
+  }
+
+  @Get('drive/callback')
+  @Authenticated({ public: true })
+  @Redirect()
+  @Endpoint({
+    summary: 'Finish the Google Drive connection',
+    description: 'Google redirects here after the authorization, then the user is sent back to the account settings.',
+    history: new HistoryBuilder().added('v4'),
+  })
+  async googleDriveCallback(@Query() dto: GoogleDriveCallbackDto) {
+    return { url: await this.service.handleDriveCallback(dto), statusCode: HttpStatus.FOUND };
+  }
+
+  @Delete('drive')
+  @Authenticated({ permission: Permission.AssetUpload })
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Endpoint({
+    summary: 'Disconnect Google Drive',
+    description: 'Revoke and forget the Google Drive authorization of the user.',
+    history: new HistoryBuilder().added('v4'),
+  })
+  disconnectGoogleDrive(@Auth() auth: AuthDto): Promise<void> {
+    return this.service.disconnectDrive(auth);
+  }
+
+  @Get('drive/files')
+  @Authenticated({ permission: Permission.AssetUpload })
+  @Endpoint({
+    summary: 'List the Google Takeout archives in Google Drive',
+    description: 'List the takeout-*.zip files of the connected Google Drive.',
+    history: new HistoryBuilder().added('v4'),
+  })
+  getGoogleDriveFiles(@Auth() auth: AuthDto): Promise<GoogleDriveFileDto[]> {
+    return this.service.getDriveFiles(auth);
+  }
+
+  @Post('drive/import')
+  @Authenticated({ permission: Permission.AssetUpload })
+  @Endpoint({
+    summary: 'Import Google Takeout archives from Google Drive',
+    description: 'Download the selected archives from Google Drive to the server, then import them.',
+    history: new HistoryBuilder().added('v4'),
+  })
+  importGoogleDriveFiles(
+    @Auth() auth: AuthDto,
+    @Body() dto: GoogleDriveImportDto,
+  ): Promise<GooglePhotosImportResponseDto> {
+    return this.service.importDriveFiles(auth, dto);
   }
 }

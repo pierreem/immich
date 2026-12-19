@@ -26,6 +26,7 @@ import {
   SignUpDto,
 } from 'src/dtos/auth.dto.js';
 import { SystemConfig, defaults } from 'src/dtos/config.dto.js';
+import { mapNotification } from 'src/dtos/notification.dto.js';
 import { UserAdminResponseDto, mapUserAdmin } from 'src/dtos/user.dto.js';
 import {
   AuthChallengeType,
@@ -34,6 +35,8 @@ import {
   ImmichHeader,
   ImmichQuery,
   JobName,
+  NotificationLevel,
+  NotificationType,
   Permission,
   SystemMetadataKey,
 } from 'src/enum.js';
@@ -73,6 +76,17 @@ export type ValidateRequest = {
 const isTelegramIssuer = (issuerUrl: string) =>
   URL.canParse(issuerUrl) && new URL(issuerUrl).hostname === 'oauth.telegram.org';
 
+const TELEGRAM_LINK_NOTIFICATION = {
+  kind: 'telegramLink',
+  path: '/user-settings?isOpen=oauth',
+};
+const TELEGRAM_LINK_TITLE = 'Relie ton compte Telegram';
+const TELEGRAM_LINK_DESCRIPTION =
+  'Sans Telegram, tu passes à côté de : l’envoi de photos et vidéos au bot pour les ranger dans ta bibliothèque, ' +
+  'la sauvegarde automatique des photos de tes groupes Telegram dans des albums partagés, ' +
+  'les notifications Immich directement dans Telegram et la connexion en un clic. ' +
+  'Clique ici, puis sur « Lier » dans la section OAuth.';
+
 @Injectable()
 export class AuthService extends BaseService {
   async login(dto: LoginCredentialDto, details: LoginDetails) {
@@ -91,7 +105,41 @@ export class AuthService extends BaseService {
       throw new UnauthorizedException('Incorrect email or password');
     }
 
-    return this.createLoginResponse(user, details);
+    const response = await this.createLoginResponse(user, details);
+    await this.suggestTelegramLink(user.id, config);
+    return response;
+  }
+
+  private async suggestTelegramLink(userId: string, { oauth, telegram }: SystemConfig) {
+    if (!telegram.enabled || !oauth.enabled || !isTelegramIssuer(oauth.issuerUrl)) {
+      return;
+    }
+
+    try {
+      const telegramUsers = await this.systemMetadataRepository.get(SystemMetadataKey.TelegramUsers);
+      if (Object.values(telegramUsers ?? {}).includes(userId)) {
+        return;
+      }
+
+      const unread = await this.notificationRepository.search(userId, { type: NotificationType.Custom, unread: true });
+      if (unread?.some(({ data }) => (data as { kind?: string } | null)?.kind === TELEGRAM_LINK_NOTIFICATION.kind)) {
+        return;
+      }
+
+      const item = await this.notificationRepository.create({
+        userId,
+        type: NotificationType.Custom,
+        level: NotificationLevel.Info,
+        title: TELEGRAM_LINK_TITLE,
+        description: TELEGRAM_LINK_DESCRIPTION,
+        data: TELEGRAM_LINK_NOTIFICATION,
+      });
+      const notification = mapNotification(item);
+      this.websocketRepository.clientSend('on_notification', userId, notification);
+      await this.eventRepository.emit('NotificationCreate', { userId, notification });
+    } catch (error) {
+      this.logger.warn(`Unable to suggest linking Telegram to user ${userId}: ${error}`);
+    }
   }
 
   async createCode(auth: AuthDto, dto: AuthCodeCreateDto): Promise<AuthCodeResponseDto> {

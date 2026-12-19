@@ -414,6 +414,7 @@ export enum SystemMetadataKey {
   TelegramInvitations = 'telegram-invitations',
   TelegramNotifications = 'telegram-notifications',
   GooglePhotosImports = 'google-photos-imports',
+  GoogleDriveAccounts = 'google-drive-accounts',
 }
 
 export enum UserMetadataKey {
@@ -983,6 +984,7 @@ export enum JobName {
   SendMail = 'SendMail',
   SendApprise = 'SendApprise',
   GooglePhotosImport = 'GooglePhotosImport',
+  GooglePhotosDriveDownload = 'GooglePhotosDriveDownload',
 
   SidecarQueueAll = 'SidecarQueueAll',
   SidecarCheck = 'SidecarCheck',
@@ -1230,6 +1232,7 @@ export enum NotificationLevel {
 
 export enum GooglePhotosImportStatus {
   Pending = 'pending',
+  Downloading = 'downloading',
   Queued = 'queued',
   Running = 'running',
   Completed = 'completed',

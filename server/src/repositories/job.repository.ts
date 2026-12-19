@@ -285,6 +285,10 @@ export class JobRepository {
       case JobName.DatabaseBackup: {
         return { deduplication: { id: JobName.DatabaseBackup } };
       }
+      case JobName.GooglePhotosImport:
+      case JobName.GooglePhotosDriveDownload: {
+        return { deduplication: { id: `${item.name}/${item.data.userId}` } };
+      }
       default: {
         return null;
       }
