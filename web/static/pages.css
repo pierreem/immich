@@ -1,0 +1,189 @@
+@font-face {
+  font-family: 'GoogleSans';
+  src: url('/google-sans-latin.woff2') format('woff2');
+  font-weight: 410 900;
+  font-display: swap;
+  ascent-override: 106.25%;
+  size-adjust: 106.25%;
+}
+
+:root {
+  color-scheme: light dark;
+  --primary: #4250af;
+  --on-primary: #fff;
+  --background: #fff;
+  --surface: #f6f6f4;
+  --text: #171717;
+  --muted: #525252;
+  --border: #e5e7eb;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary: #accbfa;
+    --on-primary: #0a0a0a;
+    --background: #0a0a0a;
+    --surface: #212121;
+    --text: #e5e7eb;
+    --muted: #b4b8c0;
+    --border: #333;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font:
+    16px/1.6 'GoogleSans',
+    sans-serif;
+  letter-spacing: 0.1px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.875rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-right: auto;
+  color: var(--primary);
+  font-size: 1.375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.brand img {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 4rem;
+}
+
+main.text {
+  max-width: 46rem;
+}
+
+section {
+  padding-top: 3.5rem;
+}
+
+section + section {
+  margin-top: 4rem;
+  border-top: 1px solid var(--border);
+}
+
+h1 {
+  max-width: 40rem;
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.text h1 {
+  font-size: 2rem;
+}
+
+h2 {
+  margin: 2.5rem 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+h3 {
+  margin: 0 0 0.25rem;
+  color: var(--primary);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+p,
+ul {
+  max-width: 42rem;
+}
+
+a {
+  color: var(--primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.lead {
+  margin: 1.25rem 0 1.75rem;
+  color: var(--muted);
+  font-size: 1.125rem;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.75rem 1.75rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.button:hover {
+  opacity: 0.9;
+}
+
+header .button {
+  padding: 0.5rem 1.125rem;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: 1rem;
+  margin-top: 3rem;
+}
+
+.features > div,
+.panel {
+  padding: 1.5rem;
+  border-radius: 1.5rem;
+  background: var(--surface);
+}
+
+.features p {
+  margin: 0;
+}
+
+.panel {
+  margin-top: 1rem;
+}
+
+.panel h2 {
+  margin-top: 0;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
