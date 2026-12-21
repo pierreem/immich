@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>guerton.co</title>
+    <meta name="description" content="Photothèque privée guerton.co / guerton.co private photo library" />
+    <link rel="icon" href="/favicon.ico" />
+    <style>
+      body {
+        margin: 0;
+        background: #f6f7fb;
+        color: #1c2333;
+        font:
+          17px/1.6 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 44rem;
+        margin: 0 auto;
+        padding: 2.5rem 1.25rem 4rem;
+      }
+      h1 {
+        line-height: 1.2;
+      }
+      h2 {
+        margin-top: 2rem;
+        font-size: 1.25rem;
+      }
+      a {
+        color: #3445a8;
+      }
+      section + section {
+        margin-top: 3.5rem;
+        border-top: 1px solid #c9cede;
+        padding-top: 1.5rem;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #11141d;
+          color: #e6e9f2;
+        }
+        a {
+          color: #a9b6ff;
+        }
+        section + section {
+          border-color: #3a4156;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav><a href="#fr">Français</a> · <a href="#en">English</a></nav>
+      <section id="fr" lang="fr">
+        <h1>guerton.co</h1>
+        <p>
+          guerton.co est une photothèque privée, hébergée à titre personnel et non commercial avec le logiciel libre
+          <a href="https://immich.app">Immich</a>. Ses utilisateurs, invités par l'administrateur, y sauvegardent,
+          classent et partagent leurs photos et vidéos.
+        </p>
+        <h2>Import depuis Google Drive</h2>
+        <p>
+          Un utilisateur peut connecter son compte Google pour importer ses photos Google Photos, exportées avec Google
+          Takeout dans son Google Drive. L'application demande un accès en lecture seule à Google Drive pour :
+        </p>
+        <ul>
+          <li>afficher l'adresse du compte connecté ;</li>
+          <li>lister les archives Google Takeout ;</li>
+          <li>télécharger les archives que l'utilisateur choisit et importer leur contenu dans sa photothèque.</li>
+        </ul>
+        <p>
+          Elle ne modifie et ne supprime rien dans Google Drive. La connexion est facultative et peut être retirée à
+          tout moment.
+        </p>
+        <p><a href="/privacy.html">Politique de confidentialité</a> · <a href="/auth/login">Se connecter</a></p>
+      </section>
+      <section id="en" lang="en">
+        <h1>guerton.co</h1>
+        <p>
+          guerton.co is a private photo library, hosted on a personal, non-commercial basis with the open source
+          software <a href="https://immich.app">Immich</a>. Its users, invited by the administrator, back up, organize
+          and share their photos and videos.
+        </p>
+        <h2>Import from Google Drive</h2>
+        <p>
+          Users can connect their Google account to import their Google Photos library, exported with Google Takeout to
+          their Google Drive. The app requests read-only access to Google Drive in order to:
+        </p>
+        <ul>
+          <li>show the address of the connected account;</li>
+          <li>list the Google Takeout archives;</li>
+          <li>download the archives the user selects and import their content into the user's photo library.</li>
+        </ul>
+        <p>
+          It never changes or deletes anything in Google Drive. Connecting an account is optional and can be undone at
+          any time.
+        </p>
+        <p><a href="/privacy.html#en">Privacy policy</a> · <a href="/auth/login">Sign in</a></p>
+      </section>
+    </main>
+  </body>
+</html>

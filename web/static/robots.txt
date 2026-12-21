@@ -3,6 +3,8 @@ User-agent: *
 Allow: /share/
 Allow: /s/
 Allow: /api/assets/
+Allow: /about.html
+Allow: /privacy.html
 
 # https://www.robotstxt.org/robotstxt.html
 User-agent: *
