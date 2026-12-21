@@ -7,7 +7,7 @@
   import { getAboutInfoQuery } from '#lib/queries/server-info.query.ts';
   import { Route } from '#lib/route.ts';
   import { Button, Icon, IconButton, modalManager } from '@immich/ui';
-  import { mdiCog, mdiLogout, mdiPencil, mdiWrench } from '@mdi/js';
+  import { mdiCog, mdiHandHeartOutline, mdiLogout, mdiPencil, mdiWrench } from '@mdi/js';
   import { t } from 'svelte-i18n';
   import { fade } from 'svelte/transition';
   import { page } from '$app/state';
@@ -88,6 +88,21 @@
           </div>
         </Button>
       {/if}
+      <Button
+        href="/dons/photos"
+        data-sveltekit-reload
+        onclick={onClose}
+        shape="round"
+        variant="ghost"
+        size="small"
+        color="secondary"
+        class="border hover:bg-immich-primary/10 dark:border-immich-dark-gray dark:bg-gray-500 dark:text-white dark:hover:bg-immich-dark-primary/50"
+      >
+        <div class="flex place-content-center place-items-center gap-2 px-2 text-center">
+          <Icon icon={mdiHandHeartOutline} size="18" aria-hidden />
+          {$t('donate')}
+        </div>
+      </Button>
     </div>
   </div>
 
