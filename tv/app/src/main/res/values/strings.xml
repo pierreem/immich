@@ -1,0 +1,634 @@
+<!--
+  ~ Copyright 2020 Google LLC
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<resources>
+    <string name="app_name" translatable="false">Immich TV</string>
+
+    <string name="continue_text">Continue</string>
+
+    <!-- Menus -->
+    <string name="menu_identity">Identity</string>
+
+    <!-- Authentication and identity -->
+    <string name="email">E-mail address</string>
+    <string name="password">Password</string>
+    <string name="sign_in">Sign in</string>
+    <string name="sign_out">Sign out</string>
+    <string name="not_signed_in">Not signed in</string>
+    <string name="sign_in_error">Error signing in: %1$s</string>
+    <string name="empty_username_or_password">Both username and password must be provided</string>
+    <string name="invalid_credentials">Invalid credentials</string>
+    <string name="onetap_error">One Tap returned an error</string>
+    <string name="server_error">Server error</string>
+    <string name="unknown_error">Unknown error</string>
+    <string name="sign_in_intro">Without any changes, this app uses local authorization (MockAuthClient). You can log in using "%1$s" as the email and any non-empty string as the password. To update the app to use remote auth, see the RemoteAuthClient class.</string>
+
+    <!-- Channel strings -->
+    <string name="default_home_screen_channel_name">Example Channel</string>
+    <string name="default_home_screen_channel_description">An example of a default home screen channel</string>
+
+    <!-- Content types -->
+    <string name="content_type_season_episode">Season %s Episode %s</string>
+    <string name="content_type_movie">Movie</string>
+    <string name="content_type_clip">Clip</string>
+
+    <!-- Playback error actions -->
+    <string name="retry">Retry</string>
+    <string name="go_back">Return to browsing</string>
+    <string name="error_title_with_video">Something terrible happened with %s</string>
+
+    <!-- Watch Next -->
+    <string name="season">%1$s Season %2$s</string>
+
+    <!-- Home Menu -->
+    <string name="seasonal">Seasonal</string>
+    <string name="folders">Folders</string>
+    <string name="settings">Settings</string>
+    <string name="edit">Edit</string>
+    <string name="photos">Photos</string>
+    <string name="random">Random</string>
+    <string name="people">People</string>
+    <string name="recent">Recent</string>
+    <string name="albums">Albums</string>
+    <string name="timeline">Timeline</string>
+    <string name="partners">Partners</string>
+    <string name="partners_empty">No one is sharing their library with you. Partner sharing is set up in Immich\'s web interface.</string>
+    <string name="this_month">This month</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <plurals name="years_ago">
+        <item quantity="one">%d year ago</item>
+        <item quantity="other">%d years ago</item>
+    </plurals>
+    <string name="server">Server</string>
+    <string name="screensaver">Screensaver</string>
+    <string name="debug">Debug</string>
+    <string name="use_hd_thumbnails">Use high resolution thumbnails</string>
+    <string name="use_hd_thumbnails_text">Use high resolution thumbnails instead of native/full images. Will dramatically speed up loading.</string>
+    <string name="show_partner_photos_in_timeline">Show partner photos in timeline</string>
+    <string name="show_partner_photos_in_timeline_desc">Include photos shared by your partner in the main timeline, in addition to the photos and search views.</string>
+    <string name="albums_sorting_text">Set the order in which albums should appear</string>
+    <string name="order">Order</string>
+    <string name="photos_sorting_text">Set the order in which photos should appear</string>
+    <string name="disable_ssl">Disable SSL Verification</string>
+    <string name="disable_ssl_text">Only use this when you have issues with self signed certificates!</string>
+    <string name="api_key_text">API key</string>
+    <string name="server_url_text">Server URL</string>
+    <string name="done">Done</string>
+
+
+    <!-- Auth by phone -->
+    <string name="scan_qr_below">Scan the QR code below</string>
+
+    <!-- Metadata -->
+    <string name="metadata">Metadata</string>
+
+    <!-- Screensaver  -->
+    <string name="screensaver_set">Set Immich as screensaver</string>
+    <string name="screensaver_set_select_albums_first">Please set your albums to show first!</string>
+    <string name="screensaver_not_possible_title">Not possible to set screensaver</string>
+    <string name="screensaver_not_possible">Could not start screensaver for Immich because of invalid Hostname/API key</string>
+    <string name="close">Close</string>
+    <string name="interval">Interval</string>
+    <string name="screensaver_interval_desc">Interval of the screensaver</string>
+    <string name="show_media_count">Show media count</string>
+    <string name="show_media_count_desc_screensaver">Show the number of total items and currently selected item</string>
+    <string name="show_description">Show description</string>
+    <string name="show_description_screensaver">Show description of asset in screensaver</string>
+    <string name="show_album_name">Show album name</string>
+    <string name="show_album_name_desc">Show album name of asset in screensaver</string>
+    <string name="show_date">Show date</string>
+    <string name="show_date_screensaver">Show date of asset in screensaver</string>
+    <string name="show_clock">Show clock</string>
+    <string name="show_clock_screensaver">Show clock in screensaver</string>
+    <string name="show_favorites_only">Show favorites only</string>
+    <string name="show_favorites_only_desc">Show only favorite photos</string>
+    <string name="slide_new_asset_in">Slide the new asset in</string>
+    <string name="slide_new_asset_in_desc">Slide the new asset in when transitioning</string>
+    <string name="set_albums_screensaver">Set albums to show in screensaver</string>
+    <string name="set_albums_screensaver_desc">Set albums to show in screensaver</string>
+    <string name="set_albums_screensaver_error">Set the Immich albums to show in the screensaver settings</string>
+    <string name="set_people_screensaver">Set people to show in screensaver</string>
+    <string name="set_people_screensaver_desc">Set people to show in screensaver</string>
+    <string name="set_people_screensaver_error">Set the Immich people to show in the screensaver settings</string>
+    <string name="customize_metadata">Customize metadata</string>
+    <string name="configure_metadata_screensaver">Configure what to show in screensaver</string>
+    <string name="screensaver_uses_slider_overlay">Use slideshow overlay</string>
+    <string name="screensaver_uses_slider_overlay_desc">Reuse the slideshow overlay layout in the screensaver</string>
+    <string name="include_videos">Include videos</string>
+    <string name="include_videos_screensaver">Include videos in screensaver</string>
+    <string name="play_sound">Play sound</string>
+    <string name="play_sound_screensaver">Play sound of videos during screensaver</string>
+    <string name="screensaver_type">Screensaver type</string>
+    <string name="screensaver_type_desc">What to show: albums, random, recent etc.</string>
+    <string name="screensaver_start_now">Start now</string>
+    <string name="screensaver_start_now_desc">Start the screensaver now</string>
+
+    <!-- Slider/viewer preferences -->
+    <string name="interval_slideshow">Slideshow interval</string>
+    <string name="interval_slideshow_desc">Seconds per photo during slideshow. Videos play in full, then advance.</string>
+    <string name="slide_animation_speed_ms">Slide animation speed (ms)</string>
+    <string name="slide_animation_speed_desc">Slide animation speed in milliseconds</string>
+    <string name="show_description_slideshow">Show description</string>
+    <string name="show_description_slideshow_desc">Show description of asset in slideshow</string>
+    <string name="show_media_count_slideshow">Show media count</string>
+    <string name="show_media_count_slideshow_desc">Show the number of total items and currently selected item</string>
+    <string name="show_date_slideshow">Show date</string>
+    <string name="show_date_slideshow_desc">Show date of asset in slideshow</string>
+    <string name="show_date_top_left">Show date top-left</string>
+    <string name="show_date_top_left_viewer_desc">Show the asset date as a top-left overlay in the photo/video viewer. Independent of bottom metadata.</string>
+    <string name="show_date_top_left_screensaver_desc">Show the asset date as a top-left overlay in the screensaver. Independent of bottom metadata.</string>
+    <string name="show_city">Show city</string>
+    <string name="show_city_desc">Show city of asset in slideshow</string>
+    <string name="customize_metadata_viewer">Customize metadata</string>
+    <string name="configure_metadata_viewer">Configure what to show in viewer</string>
+    <string name="merge_portrait_photos">Merge portrait photos</string>
+    <string name="merge_portrait_photos_desc">Show two portrait photos next to each other</string>
+    <string name="safe_center_crop_max_cutoff_height">Safe Center Crop max cutoff height %</string>
+    <string name="safe_center_crop_max_cutoff_height_desc">Maximum percentage to cut off image height if using SafeCenterCrop</string>
+    <string name="safe_center_crop_max_cutoff_width">Safe Center Crop max cutoff width %</string>
+    <string name="safe_center_crop_max_cutoff_width_desc">Maximum percentage to cut off image width if using SafeCenterCrop</string>
+    <string name="photo_transformation">Photo transformation</string>
+    <string name="photo_transformation_desc">Photo transformation</string>
+    <string name="force_original_video">Force original video</string>
+    <string name="force_original_video_desc">Play original video, even when transcode is available</string>
+    <string name="dpad_seek_in_video">D-pad seeks in video</string>
+    <string name="dpad_seek_in_video_desc">Left/Right seek ~10s in video instead of changing assets. Fast-forward/rewind on the remote always seek. Off by default.</string>
+    <string name="load_edited_photo">Load edited photos</string>
+    <string name="load_edited_photo_desc">Load the edited version of photos instead of the original</string>
+    <string name="zoom_scroll_panoramas">Zoom and Pan Effect</string>
+    <string name="zoom_scroll_panoramas_desc">During Slideshows apply zoom and pan effects for single photo pages. Automatically zoom panorama photos to fill the screen and scroll bottom-to-top or left-to-right.</string>
+    <string name="zoom_effect_percent">Zoom Effect Amount %</string>
+    <string name="zoom_effect_percent_desc">Adjust strength of zoom effect.</string>
+    <string name="pan_effect_percent">Pan Effect Amount %</string>
+    <string name="pan_effect_percent_desc">Adjust strength of panning effect.</string>
+    <string name="show_progress_bar_slideshow">Show progress bar</string>
+    <string name="show_progress_bar_slideshow_desc">Show a slim progress bar at the bottom during slideshow playback</string>
+
+    <!-- Other preferences -->
+    <string name="photos_in_albums">Photos in albums</string>
+    <string name="photos_in_albums_desc_inside">Set the order in which photos should appear inside albums</string>
+    <string name="content_type">Content type</string>
+    <string name="filter_by_content_type">Filter by content type</string>
+    <string name="assets_outside_albums">Assets outside albums</string>
+    <string name="assets_outside_albums_desc">Set the order in which assets should appear outside Albums</string>
+    <string name="enable_debug_mode">Enable debug mode</string>
+    <string name="enable_debug_mode_desc">Enable this if you are experiencing issues.</string>
+    <string name="load_selected_item_as_background">Load selected item as background</string>
+    <string name="image_cache_size">Image cache size</string>
+    <string name="image_cache_size_desc">Maximum storage used to keep downloaded photos on this device. Applies the next time the app starts from scratch (close it completely or restart the TV); lowering it clears the cache at that moment. Default: 250 MB.</string>
+    <string name="image_cache_50_mb" translatable="false">50 MB</string>
+    <string name="image_cache_100_mb" translatable="false">100 MB</string>
+    <string name="image_cache_250_mb" translatable="false">250 MB</string>
+    <string name="image_cache_500_mb" translatable="false">500 MB</string>
+    <string name="image_cache_1_gb" translatable="false">1 GB</string>
+    <string name="load_selected_item_as_background_desc">Load the currently selected image/album as the background</string>
+    <string name="user_id">User ID</string>
+    <string name="user_id_desc">Your user id, needed for debugging</string>
+    <string name="seasonal_photos_years_back">Seasonal photos years back</string>
+    <string name="seasonal_photos_years_back_desc">How many years to go back when selecting seasonal photos</string>
+    <string name="seasonal_photos_period_days">Seasonal photos period in days</string>
+    <string name="recent_photos_months_back">Recent photos months back</string>
+    <string name="excluded_albums">Excluded albums</string>
+    <string name="excluded_albums_desc">Exclude assets in specific albums for random/seasonal view</string>
+
+    <!-- Preference screens and categories -->
+    <string name="view_settings">View Settings</string>
+    <string name="display">Display</string>
+    <string name="display_desc">Change how media is displayed</string>
+    <string name="effects">Effects</string>
+    <string name="effects_desc">Zoom, pan and crop effects</string>
+    <string name="content">Content</string>
+    <string name="content_desc">Configure which content to show</string>
+    <string name="general">General</string>
+    <string name="general_desc">General settings</string>
+    <string name="ordering">Ordering</string>
+    <string name="ordering_desc">Default sort order for albums and photos</string>
+    <string name="slideshow">Slideshow</string>
+    <string name="slideshow_desc">Interval, transitions, quality and effects</string>
+    <string name="other">Other</string>
+    <string name="screensaver_settings">Screensaver Settings</string>
+    <string name="debug_settings">Debug Settings</string>
+    <string name="settings_for">Settings for %1$s</string>
+    <string name="filtering">Filtering</string>
+
+    <!-- Home screen channels -->
+    <string name="home_screen_channels">Home screen channels</string>
+    <string name="home_screen_channels_settings">Home screen channel settings</string>
+    <string name="channel_recent_photos">Recent photos</string>
+    <string name="enable_home_screen_channels">Show channels on home screen</string>
+    <string name="enable_home_screen_channels_desc">Publish your recent photos, and any albums you pick below, as channels on the Android TV home screen</string>
+    <string name="set_albums_home_screen_channels">Set albums to publish as channels</string>
+    <string name="set_albums_home_screen_channels_desc">Each selected album shows up as its own row on the Android TV home screen</string>
+    <string name="home_screen_channels_refresh_now">Refresh now</string>
+    <string name="home_screen_channels_refresh_now_desc">Immediately sync the home screen channels instead of waiting for the next automatic refresh</string>
+    <string name="home_screen_channel_error">Could not set up the home screen channel for this album</string>
+
+    <!-- Auth step 1 -->
+    <string name="auth_sign_in_by_api_key">Sign in by API key</string>
+    <string name="auth_sign_in_by_api_key_desc">Login to your Immich instance by entering your API key.</string>
+    <string name="auth_sign_in_by_phone">Sign in by phone</string>
+
+    <!-- Auth step 2 (GuidedStep) -->
+    <string name="login_immich_description">Log in to your Immich server.</string>
+    <string name="server_url_hint">Server URL (http[s]://…)</string>
+    <string name="disable_ssl_verification">Disable SSL verification</string>
+    <string name="disable_ssl_verification_desc">Only use this when you have issues with self-signed certificates!</string>
+    <string name="debug_mode">Debug mode</string>
+    <string name="debug_mode_desc">Enable this if you are experiencing issues with getting the Immich data.</string>
+    <string name="submit">Submit</string>
+    <string name="enter_server_url">Please enter a server URL (https://…)</string>
+    <string name="enter_api_key">Please enter an API key, if you did enter it, try to highlight it again and press enter/OK, not back (sorry).</string>
+    <string name="enter_valid_server_url">Please enter a valid server URL (https://…)</string>
+    <string name="server_check_in_progress">Checking the server…</string>
+    <string name="server_check_not_immich">This address answered, but not as an Immich server. Use the server address without a path, for example https://immich.example.org</string>
+    <string name="server_check_http_error">The server answered /api/server/ping with error %1$d. Check the address and your reverse proxy.</string>
+    <string name="server_check_unreachable">Could not reach the server. Check the address, your network and the SSL verification setting.</string>
+
+    <!-- Auth by phone -->
+    <string name="could_not_load_assets">Could not load assets from Immich</string>
+
+    <!-- Albums ordering -->
+    <string name="albums_order_asset_count">Asset count</string>
+
+    <!-- Ordering -->
+    <string name="order_alphabetically_az">Alphabetically (A-Z)</string>
+    <string name="order_alphabetically_za">Alphabetically (Z-A)</string>
+    <string name="order_newest_oldest">Newest first</string>
+    <string name="order_oldest_newest">Oldest first</string>
+    <string name="order_last_updated">Last updated</string>
+    <string name="order_least_updated">Least updated</string>
+
+    <!-- Interval titles -->
+    <string name="interval_1_second">1 second</string>
+    <string name="interval_2_seconds">2 seconds</string>
+    <string name="interval_3_seconds">3 seconds</string>
+    <string name="interval_4_seconds">4 seconds</string>
+    <string name="interval_5_seconds">5 seconds</string>
+    <string name="interval_6_seconds">6 seconds</string>
+    <string name="interval_7_seconds">7 seconds</string>
+    <string name="interval_8_seconds">8 seconds</string>
+    <string name="interval_9_seconds">9 seconds</string>
+    <string name="interval_10_seconds">10 seconds</string>
+    <string name="interval_20_seconds">20 seconds</string>
+    <string name="interval_30_seconds">30 seconds</string>
+    <string name="interval_1_minute">1 minute</string>
+    <string name="interval_3_minutes">3 minutes</string>
+    <string name="interval_5_minutes">5 minutes</string>
+    <string name="interval_10_minutes">10 minutes</string>
+
+    <!-- Content type filter -->
+    <string name="content_type_all">All</string>
+    <string name="content_type_image">Image</string>
+    <string name="content_type_video">Video</string>
+
+    <!-- Metadata alignment -->
+    <string name="left">Left</string>
+    <string name="right">Right</string>
+
+
+    <string name="already_added_metadata">You already added every possible meta data</string>
+    <string name="no_items_to_play">No items to play</string>
+    <string name="no_assets_for_screensaver">No assets to show for screensaver. Please configure a different screensaver type in the settings</string>
+    <string name="edit_metadata_title">Edit metadata</string>
+    <string name="meta_data_type_dialog_title">Type</string>
+    <string name="meta_data_type_desc">Type of metadata</string>
+    <string name="meta_data_type_title">Type of metadata</string>
+    <string name="meta_data_order_dialog_title">Order</string>
+    <string name="meta_data_order_desc">Order of metadata</string>
+    <string name="meta_data_order_title">Order of metadata</string>
+    <string name="meta_data_font_size_title">Font size</string>
+    <string name="meta_data_font_size_dialog_title">Font size</string>
+    <string name="meta_data_padding_title">Padding</string>
+    <string name="meta_data_padding_dialog_title">Padding above and below the item</string>
+    <string name="meta_data_delete_desc">Delete item</string>
+    <string name="meta_data_save_desc">Save item</string>
+    <string name="favorite_added">Added to favorites</string>
+    <string name="favorite_removed">Removed from favorites</string>
+    <string name="favorite_add_failed">Failed to add to favorites</string>
+    <string name="favorite_remove_failed">Failed to remove from favorites</string>
+
+    <!-- Themes & Accents -->
+    <string name="theme_bento">Bento</string>
+    <string name="theme_ambient">Ambient</string>
+    <string name="theme_gallery">Gallery</string>
+    <string name="accent_lime">Lime</string>
+    <string name="accent_indigo">Immich Blue</string>
+    <string name="accent_ocean">Ocean</string>
+    <string name="accent_emerald">Emerald</string>
+    <string name="accent_amber">Amber</string>
+    <string name="accent_rose">Rose</string>
+    <string name="accent_violet">Violet</string>
+    <string name="accent_white">White</string>
+
+    <!-- Shell, Home & Appearance -->
+    <string name="home_overview">Home</string>
+    <string name="greeting_tonight">Tonight</string>
+    <string name="hero_play">Play</string>
+    <string name="memories">Memories</string>
+    <string name="on_this_day">On this day</string>
+    <string name="memory_badge_prefix">Memory · %1$s</string>
+    <string name="see_all">See all</string>
+    <string name="quick_access">Quick access</string>
+    <string name="faces_count">%1$d faces</string>
+    <string name="albums_total_subtitle">in your library</string>
+    <string name="recent_badge">+%1$d recent</string>
+    <string name="folders_empty_hint">Browse library folders</string>
+    <string name="folders_subfolders">Subfolders · %1$d</string>
+    <string name="folders_up_to">Up to %1$s</string>
+    <string name="folders_all">all folders</string>
+    <string name="folders_include_subfolders">Include subfolders</string>
+    <string name="folders_play">Play folder</string>
+    <string name="folders_preview">Preview · %1$s</string>
+    <string name="folders_preview_none">Preview</string>
+    <string name="folders_preview_hint">OK opens the photo · Play starts the folder</string>
+    <string name="folders_preview_empty">No photos in this folder</string>
+    <string name="folders_preview_select">Select a folder to preview its photos</string>
+    <string name="folders_no_subfolders">No subfolders</string>
+    <string name="folders_error_title">Could not load folders</string>
+    <string name="folders_row_counts">%1$s · %2$s</string>
+    <string name="folders_row_empty">Empty · 0 photos</string>
+    <plurals name="folders_photo_count">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="folders_video_count">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
+    <plurals name="folders_subfolder_count">
+        <item quantity="one">%d subfolder</item>
+        <item quantity="other">%d subfolders</item>
+    </plurals>
+    <string name="screensaver_status_idle">Starts after idle · %1$ds interval</string>
+    <string name="seasonal_subtitle">Photos from this time of year</string>
+    <string name="appearance">Appearance</string>
+    <string name="appearance_desc">Theme, accent color, navigation bar, and home sections</string>
+    <string name="appearance_theme">Theme</string>
+    <string name="appearance_theme_current">· current</string>
+    <string name="appearance_accent">Accent color</string>
+    <string name="appearance_accent_hint">Used for focus, toggles and progress</string>
+    <string name="appearance_nav_position">Navigation bar</string>
+    <string name="appearance_nav_left_rail">Left rail</string>
+    <string name="appearance_nav_top_bar">Top bar</string>
+    <string name="appearance_nav_right_rail">Right rail</string>
+    <string name="appearance_home_sections">Home sections</string>
+    <string name="appearance_home_menu">Home &amp; menu</string>
+    <string name="appearance_hidden_suffix">· hidden</string>
+    <string name="appearance_hidden_note">Hidden items disappear from both the home screen and the navigation menu.</string>
+    <string name="appearance_reset_home">Reset defaults</string>
+    <string name="nav_position_left">Left</string>
+    <string name="nav_position_top">Top</string>
+    <string name="nav_position_right">Right</string>
+    <string name="move_up">Up</string>
+    <string name="move_down">Down</string>
+    <string name="section_visible">Shown</string>
+    <string name="section_hidden">Hidden</string>
+    <string name="section_pinned">Always shown</string>
+    <string name="home_loading">Loading your library…</string>
+    <string name="home_error_title">Could not load Home</string>
+    <string name="home_empty_hero_title">Browse your library</string>
+    <string name="home_empty_hero_subtitle">Jump into your timeline, albums, and people</string>
+    <string name="album_item_count">%1$d items</string>
+    <string name="asset_feed_empty">No photos or videos to show</string>
+    <string name="asset_feed_error_title">Could not load photos</string>
+    <string name="asset_feed_reshuffle">Reshuffle</string>
+    <string name="asset_feed_recent_subtitle">Last %1$d months</string>
+    <string name="asset_feed_seasonal_subtitle">±%1$d days around today · %2$d years back</string>
+    <string name="partners_count">%1$d partners</string>
+    <string name="partners_error_title">Could not load partners</string>
+    <string name="albums_filter_all">All</string>
+    <string name="albums_filter_mine">My albums · %1$d</string>
+    <string name="albums_filter_shared">Shared with me · %1$d</string>
+    <string name="albums_shared_badge">Shared</string>
+    <string name="albums_shared_by">Shared by %1$s · %2$d items</string>
+    <string name="album_updated_today">updated today</string>
+    <string name="album_meta_with_date">%1$s · %2$s</string>
+    <string name="albums_empty">No albums match this filter</string>
+    <string name="albums_error_title">Could not load albums</string>
+    <string name="albums_picker_subtitle">Select albums · %1$d selected</string>
+    <string name="album_play_slideshow">Play slideshow</string>
+    <string name="album_shuffle">Play shuffled</string>
+    <string name="album_use_as_screensaver">Use as screensaver</string>
+    <string name="album_screensaver_active">In screensaver</string>
+    <string name="album_favorites_chip">Favorites</string>
+    <string name="album_photos_count">%1$d photos</string>
+    <string name="album_videos_count">%1$d videos</string>
+    <string name="album_details_empty">No photos or videos match this filter</string>
+    <string name="album_details_error_title">Could not load album</string>
+    <string name="people_sort_most_photos">Most photos</string>
+    <string name="people_sort_az">A – Z</string>
+    <string name="people_show_hidden">Show hidden</string>
+    <string name="people_hidden_badge">Hidden</string>
+    <string name="people_picker_subtitle">Select people · %1$d selected</string>
+    <string name="people_empty">No named people found</string>
+    <string name="people_error_title">Could not load people</string>
+    <string name="person_use_in_screensaver">Use in screensaver</string>
+    <string name="person_assets_empty">No photos or videos match this filter</string>
+    <string name="person_assets_error_title">Could not load photos</string>
+    <string name="settings_category_server">Server &amp; account</string>
+    <string name="settings_selected_count">%1$d selected</string>
+    <string name="settings_category_appearance">Appearance &amp; home</string>
+    <string name="settings_category_view">Browsing &amp; slideshow</string>
+    <string name="settings_category_overlay">Photo overlay</string>
+    <string name="settings_category_screensaver">Screensaver</string>
+    <string name="settings_category_channels">Home screen channels</string>
+    <string name="settings_category_debug">Advanced &amp; debug</string>
+
+    <!-- Overlay Editor -->
+    <string name="overlay_editor_title">Photo Overlay</string>
+    <string name="overlay_breadcrumb">Settings · Slideshow</string>
+    <string name="overlay_layout_for">Layout for</string>
+    <string name="overlay_editing_suffix">· editing</string>
+    <string name="overlay_fields_count">%1$d fields · top to bottom</string>
+    <string name="overlay_empty_short">+ Empty</string>
+    <string name="overlay_hint_bar">Select a zone in preview · Fields without data are skipped automatically</string>
+    <string name="overlay_target_slideshow">Slideshow</string>
+    <string name="overlay_target_screensaver">Screensaver</string>
+    <string name="overlay_zone_top_left">Top left</string>
+    <string name="overlay_zone_top_right">Top right</string>
+    <string name="overlay_zone_bottom_left">Bottom left</string>
+    <string name="overlay_zone_bottom_center">Bottom center</string>
+    <string name="overlay_zone_bottom_right">Bottom right</string>
+    <string name="overlay_size_small">Small</string>
+    <string name="overlay_size_medium">Medium</string>
+    <string name="overlay_size_large">Large</string>
+    <string name="overlay_size_headline">Headline</string>
+    <string name="overlay_scale_label">Text scale</string>
+    <string name="overlay_scale_small">S</string>
+    <string name="overlay_scale_medium">M</string>
+    <string name="overlay_scale_large">L</string>
+    <string name="overlay_readability_label">Readability</string>
+    <string name="overlay_readability_shadow">Shadow</string>
+    <string name="overlay_readability_glass">Glass</string>
+    <string name="overlay_readability_none">None</string>
+    <string name="overlay_visibility_label">Visibility</string>
+    <string name="overlay_visibility_always">Always</string>
+    <string name="overlay_visibility_on_pause">On pause</string>
+    <string name="overlay_visibility_never">Never</string>
+    <string name="overlay_fields_in_zone">Fields in %1$s</string>
+    <string name="overlay_available_fields">Available fields</string>
+    <string name="overlay_empty_zone">No fields in this zone yet</string>
+    <string name="overlay_reset_defaults">Reset defaults</string>
+    <string name="overlay_move_up">Move up</string>
+    <string name="overlay_move_down">Move down</string>
+    <string name="overlay_remove_field">Remove</string>
+    <string name="overlay_reusing_slideshow_notice">Screensaver is set to reuse the Slideshow overlay layout. Turn off "Use slideshow overlay" to customize it separately.</string>
+    <string name="overlay_preview_label">Live preview</string>
+    <string name="photo_search">Search</string>
+    <string name="search_context">Anything</string>
+    <string name="search_file_name">File name</string>
+    <string name="search_description">Description</string>
+    <string name="search_folder">Folder</string>
+    <string name="search_ocr">Text in photo</string>
+    <string name="search_all_media">All media</string>
+    <string name="search_videos">Videos</string>
+    <string name="search_media">Media</string>
+    <string name="search_date">Date</string>
+    <string name="search_date_any">Any time</string>
+    <string name="search_date_last_7_days">Past 7 days</string>
+    <string name="search_date_last_30_days">Past 30 days</string>
+    <string name="search_date_this_year">This year</string>
+    <string name="search_date_last_year">Last year</string>
+    <string name="search_in">Search in</string>
+    <string name="search_as_you_type">Searches as you type</string>
+    <string name="search_key_ok">OK</string>
+    <string name="search_press_ok_to_type">to type</string>
+    <string name="search_mode_selected">Selected</string>
+    <string name="search_mode_context_desc">Smart search. Describe what is in the photo.</string>
+    <string name="search_mode_file_name_desc">Part of a name, like IMG_2041 or .mp4</string>
+    <string name="search_mode_folder_desc">Part of a path, like Holiday/2023</string>
+    <string name="search_mode_description_desc">Captions you added in Immich</string>
+    <string name="search_mode_ocr_desc">Words found in the picture: signs, tickets, letters</string>
+    <string name="search_hint_context">Describe a photo, e.g. “dog on the beach”</string>
+    <string name="search_hint_file_name">Part of a file name, e.g. IMG_2041</string>
+    <string name="search_hint_folder">Part of a folder path, e.g. Holiday/2023</string>
+    <string name="search_hint_description">Words from a caption, e.g. birthday</string>
+    <string name="search_hint_ocr">Text in the picture, e.g. boarding pass</string>
+    <string name="search_people_more">%1$s +%2$d</string>
+    <string name="search_results_for">%1$s for “%2$s”</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$s result</item>
+        <item quantity="other">%1$s results</item>
+    </plurals>
+    <string name="search_show_results">Show results</string>
+    <plurals name="search_show_result_count">
+        <item quantity="one">Show %1$s result</item>
+        <item quantity="other">Show %1$s results</item>
+    </plurals>
+    <string name="search_people_subtitle">Pick one or more. Results update behind this panel.</string>
+    <string name="search_date_subtitle">Pick from the lists. No typing needed.</string>
+    <string name="search_places_subtitle">Cities you took photos in. Pick a country to see only its cities.</string>
+    <string name="search_media_subtitle">Show photos, videos or both.</string>
+    <string name="search_date_today">Today</string>
+    <string name="search_date_quick_picks">Quick picks</string>
+    <string name="search_date_year">Year</string>
+    <string name="search_date_month_optional">Month (optional)</string>
+    <string name="search_date_whole_year_hint">Whole of %1$d. Choose a month to narrow it down.</string>
+    <string name="search_date_month_hint">Choose the same month again for the whole year.</string>
+    <string name="search_suggestions_title">Try describing a photo</string>
+    <string name="search_suggestions_subtitle">Smart search understands what is in your photos, not only their names.</string>
+    <string-array name="search_suggestions">
+        <item>sunset at the beach</item>
+        <item>kids playing in snow</item>
+        <item>birthday cake</item>
+        <item>dog in the garden</item>
+        <item>red car</item>
+        <item>family dinner</item>
+    </string-array>
+    <string name="search_clear_filters">Clear filters</string>
+    <string name="search_places">Places</string>
+    <string name="search_sheet_clear">Clear</string>
+    <string name="search_places_all_countries">All countries</string>
+    <string name="search_places_country_count">%1$s · %2$d</string>
+    <plurals name="search_places_city_detail">
+        <item quantity="one">%1$s · %2$d photo</item>
+        <item quantity="other">%1$s · %2$d photos</item>
+    </plurals>
+    <string name="search_places_loading">Loading places…</string>
+    <string name="search_places_none">None of your photos have a location yet.</string>
+    <string name="search_invalid_date">Enter a valid date range (YYYY-MM-DD).</string>
+    <string name="search_loading">Searching…</string>
+    <string name="search_no_results">No matching photos or videos.</string>
+
+    <!-- Phase 5b: Bento design fidelity & calm UX -->
+    <plurals name="person_photo_count">
+        <item quantity="one">%1$s photo</item>
+        <item quantity="other">%1$s photos</item>
+    </plurals>
+    <string name="people_unnamed_tile_title">Unnamed</string>
+    <string name="people_unnamed_tile_subtitle">%1$d faces · name them in Immich</string>
+    <string name="asset_badge_video">Video</string>
+    <string name="asset_badge_favorite">Favorite</string>
+    <string name="settings_layout_and_overlay">Layout &amp; overlay</string>
+    <string name="seasonal_span">Every %1$s, %2$s</string>
+    <string name="seasonal_title">%1$s past</string>
+    <string name="recent_week_badge">+%1$d this week</string>
+    <string name="albums_search_hint">Search albums</string>
+    <string name="albums_search_empty">No albums match “%1$s”</string>
+    <string name="albums_grid_density">Grid density</string>
+    <string name="screensaver_enabled">Screensaver on</string>
+    <string name="screensaver_enabled_desc">Start the screensaver automatically when the TV is idle</string>
+    <string name="screensaver_home_status_primary">Starts after idle</string>
+    <string name="screensaver_home_status_off">Off</string>
+    <string name="screensaver_home_status_secondary">%1$d s interval</string>
+    <string name="overlay_scale_xlarge">XL</string>
+    <string name="overlay_add_field_zone">Add field to this zone</string>
+    <string name="overlay_reorder_hint">Up / Down to move · OK to drop</string>
+    <string name="overlay_field_size_label">Size</string>
+    <string name="appearance_reorder_hint_long_press">Hold OK to reorder</string>
+    <string name="settings_live_preview">Live preview</string>
+    <string name="settings_live_preview_hint">Press OK to toggle · ◀ to go back</string>
+    <string name="settings_interval_title">Interval</string>
+    <string name="settings_interval_desc">Time each photo stays on screen</string>
+    <string name="settings_hd_thumbnails_desc">Loads preview thumbnails instead of originals for faster browsing</string>
+    <string name="settings_interval_seconds">%1$d s</string>
+    <string name="settings_interval_minutes">%1$d min</string>
+    <string name="settings_interval_decrease">Shorter interval</string>
+    <string name="settings_interval_increase">Longer interval</string>
+    <string name="settings_hd_thumbnails">High-resolution thumbnails</string>
+    <string name="settings_photo_overlay">Photo overlay</string>
+    <string name="settings_edit_layout">Edit layout</string>
+    <string name="settings_preview_date">Aug 12, 2025</string>
+    <string name="settings_preview_place">Longs Peak · Colorado</string>
+    <string name="settings_slideshow_transition">Transition</string>
+    <string name="settings_slideshow_transition_desc">How one photo hands over to the next</string>
+    <string name="transition_fade">Fade</string>
+    <string name="transition_slide">Slide</string>
+    <string name="transition_ken_burns">Ken Burns</string>
+    <string name="timeline_empty">No photos on your timeline yet</string>
+    <string name="timeline_error_title">Could not load timeline</string>
+    <string name="details_title">Details</string>
+    <string name="details_paused">Paused</string>
+    <string name="details_when">When</string>
+    <string name="details_where">Where</string>
+    <string name="details_camera">Camera</string>
+    <string name="details_people">People</string>
+    <string name="details_description">Description</string>
+    <string name="details_in_albums">In albums</string>
+    <string name="details_resume">Resume</string>
+    <string name="details_open_album">Open album</string>
+    <string name="details_show_folder">Show folder</string>
+    <string name="details_more_of_person">More of %1$s</string>
+    <string name="details_loading">Loading photo details…</string>
+    <string name="details_error">Could not load photo details</string>
+    <string name="pairing_server" translatable="false">https://photos.guerton.co</string>
+    <string name="auth_sign_in_by_phone_desc">Scan a QR code with your phone and choose the album this TV shows. No typing with the remote.</string>
+    <string name="pairing_enter_code">Or enter the code %1$s on %2$s, in the account settings, under TV</string>
+    <string name="pairing_offline">Cannot reach %1$s. Retrying…</string>
+    <string name="screensaver_tv_album">Album chosen on Immich</string>
+    <string name="screensaver_tv_album_desc">Clock, weather, prints and duration of the screensaver that shows the album chosen in your account settings, under TV.</string>
+</resources>

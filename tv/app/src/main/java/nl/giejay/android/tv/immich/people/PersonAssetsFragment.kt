@@ -1,0 +1,98 @@
+package nl.giejay.android.tv.immich.people
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.fragment.findNavController
+import dagger.hilt.android.AndroidEntryPoint
+import nl.giejay.android.tv.immich.people.assets.PersonAssetsScreen
+import nl.giejay.android.tv.immich.people.assets.PersonAssetsViewModel
+import nl.giejay.android.tv.immich.shared.prefs.ACCENT_COLOR
+import nl.giejay.android.tv.immich.shared.prefs.APP_THEME
+import nl.giejay.android.tv.immich.shared.prefs.AppPreferences
+import nl.giejay.android.tv.immich.shared.prefs.SLIDER_MERGE_PORTRAIT_PHOTOS
+import nl.giejay.android.tv.immich.shared.util.toSliderItems
+import nl.giejay.android.tv.immich.slider.buildViewerSliderConfig
+import nl.giejay.android.tv.immich.ui.theme.ImmichTvTheme
+import nl.giejay.android.tv.immich.ui.theme.ThemeRegistry
+import nl.giejay.mediaslider.util.LoadMore
+import nl.giejay.mediaslider.util.LoadMoreResult
+import nl.giejay.mediaslider.viewmodel.MediaSliderViewModel
+import javax.inject.Inject
+
+@AndroidEntryPoint
+class PersonAssetsFragment : Fragment() {
+
+    @Inject
+    lateinit var appPreferences: AppPreferences
+
+    private val personAssetsViewModel: PersonAssetsViewModel by viewModels()
+    private val sliderViewModel: MediaSliderViewModel by activityViewModels()
+    private val focusedAssetIdState: MutableState<String?> = mutableStateOf(null)
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        val args = PersonAssetsFragmentArgs.fromBundle(requireArguments())
+        personAssetsViewModel.initialize(args.personId, args.personName)
+        return ComposeView(requireContext()).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                val state by personAssetsViewModel.uiState.collectAsStateWithLifecycle()
+                val themeId by appPreferences.observe(APP_THEME)
+                    .collectAsStateWithLifecycle(initialValue = appPreferences.get(APP_THEME))
+                val accent by appPreferences.observe(ACCENT_COLOR)
+                    .collectAsStateWithLifecycle(initialValue = appPreferences.get(ACCENT_COLOR))
+                ImmichTvTheme(theme = ThemeRegistry.resolve(themeId, accent)) {
+                    PersonAssetsScreen(
+                        state = state,
+                        onAction = personAssetsViewModel::onAction,
+                        onPlaySlideshow = { shuffle -> launchSlider(null, shuffle) },
+                        onOpenAsset = { assetId -> launchSlider(assetId, shuffle = false) },
+                        focusedAssetId = focusedAssetIdState.value,
+                        onFocusedAssetConsumed = { focusedAssetIdState.value = null },
+                    )
+                }
+            }
+        }
+    }
+
+    private fun launchSlider(startAssetId: String?, shuffle: Boolean) {
+        val rawAssets = personAssetsViewModel.currentAssets()
+        if (rawAssets.isEmpty()) return
+        val assets = if (shuffle) rawAssets.shuffled() else rawAssets
+        val mergePortrait = appPreferences.get(SLIDER_MERGE_PORTRAIT_PHOTOS)
+        val sliderItems = assets.toSliderItems(keepOrder = true, mergePortrait = mergePortrait)
+        val startPosition = startAssetId?.let { id ->
+            sliderItems.indexOfFirst { it.ids().contains(id) }.coerceAtLeast(0)
+        } ?: 0
+        sliderViewModel.configuration = buildViewerSliderConfig(
+            items = sliderItems,
+            startPosition = startPosition,
+            loadMore = loadMoreItems(shuffle, mergePortrait),
+            onAssetSelected = { item -> focusedAssetIdState.value = item.ids().firstOrNull() },
+        )
+        findNavController().navigate(PersonAssetsFragmentDirections.actionToPhotoSlider())
+    }
+
+    private fun loadMoreItems(shuffle: Boolean, mergePortrait: Boolean): LoadMore = suspend {
+        if (shuffle) {
+            LoadMoreResult(emptyList(), false)
+        } else {
+            val (moreAssets, hasMore) = personAssetsViewModel.loadMoreAssetsForSlider()
+            LoadMoreResult(moreAssets.toSliderItems(true, mergePortrait), hasMore)
+        }
+    }
+}

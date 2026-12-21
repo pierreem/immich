@@ -1,0 +1,9 @@
+com.gathin.photodream-pngs-0 /Users/spe/dev/immich/tv/photodream/build/generated/res/pngs/debug
+com.gathin.photodream-updated_navigation_xml-1 /Users/spe/dev/immich/tv/photodream/build/generated/updated_navigation_xml/debug
+com.gathin.photodream-mergeDebugResources-2 /Users/spe/dev/immich/tv/photodream/build/intermediates/incremental/debug/mergeDebugResources/merged.dir
+com.gathin.photodream-mergeDebugResources-3 /Users/spe/dev/immich/tv/photodream/build/intermediates/incremental/debug/mergeDebugResources/stripped.dir
+com.gathin.photodream-debug-4 /Users/spe/dev/immich/tv/photodream/build/intermediates/merged_res/debug/mergeDebugResources
+com.gathin.photodream-debug-5 /Users/spe/dev/immich/tv/photodream/build/intermediates/packaged_res/debug/packageDebugResources
+com.gathin.photodream-debug-6 /Users/spe/dev/immich/tv/photodream/src/debug/res
+com.gathin.photodream-main-7 /Users/spe/dev/immich/tv/photodream/src/main/res
+gradleHome-0 /Users/spe/.gradle

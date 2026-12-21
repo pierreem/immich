@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="image_cache_size_titles">
+        <item>@string/image_cache_50_mb</item>
+        <item>@string/image_cache_100_mb</item>
+        <item>@string/image_cache_250_mb</item>
+        <item>@string/image_cache_500_mb</item>
+        <item>@string/image_cache_1_gb</item>
+    </string-array>
+    <string-array name="image_cache_size_values">
+        <item>50</item>
+        <item>100</item>
+        <item>250</item>
+        <item>500</item>
+        <item>1000</item>
+    </string-array>
+    <array name="interval_titles">
+        <item>@string/interval_1_second</item>
+        <item>@string/interval_2_seconds</item>
+        <item>@string/interval_3_seconds</item>
+        <item>@string/interval_4_seconds</item>
+        <item>@string/interval_5_seconds</item>
+        <item>@string/interval_6_seconds</item>
+        <item>@string/interval_7_seconds</item>
+        <item>@string/interval_8_seconds</item>
+        <item>@string/interval_9_seconds</item>
+        <item>@string/interval_10_seconds</item>
+        <item>@string/interval_20_seconds</item>
+        <item>@string/interval_30_seconds</item>
+        <item>@string/interval_1_minute</item>
+        <item>@string/interval_3_minutes</item>
+        <item>@string/interval_5_minutes</item>
+        <item>@string/interval_10_minutes</item>
+    </array>
+    <string-array name="interval_values">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>9</item>
+        <item>10</item>
+        <item>20</item>
+        <item>30</item>
+        <item>60</item>
+        <item>180</item>
+        <item>300</item>
+        <item>600</item>
+    </string-array>
+
+    <array name="meta_data_alignment_labels">
+        <item>@string/left</item>
+        <item>@string/right</item>
+    </array>
+
+    <array name="meta_data_alignment_keys">
+        <item>LEFT</item>
+        <item>RIGHT</item>
+    </array>
+    <string-array name="animation_speed_ms">
+        <item>0</item>
+        <item>100</item>
+        <item>200</item>
+        <item>300</item>
+        <item>400</item>
+        <item>500</item>
+        <item>800</item>
+        <item>1000</item>
+        <item>2000</item>
+    </string-array>
+
+    <string-array name="glide_transformation_labels">
+        <item>Center Inside (keep image width/height)</item>
+        <item>Center Crop (fit screen)</item>
+        <item>Safe Center Crop (max crop percentage)</item>
+    </string-array>
+
+    <array name="glide_transformation_keys">
+        <item>CENTER_INSIDE</item>
+        <item>CENTER_CROP</item>
+        <item>SAFE_CENTER_CROP</item>
+    </array>
+
+    <string-array name="albums_order">
+        <item>@string/order_last_updated</item>
+        <item>@string/order_alphabetically_az</item>
+        <item>@string/order_alphabetically_za</item>
+        <item>@string/order_least_updated</item>
+    </string-array>
+
+    <string-array name="albums_order_keys">
+        <item>LAST_UPDATED</item>
+        <item>ALPHABETICALLY_A_Z</item>
+        <item>ALPHABETICALLY_Z_A</item>
+        <item>LEAST_UPDATED</item>
+    </string-array>
+
+    <string-array name="photos_order">
+        <item>@string/order_newest_oldest</item>
+        <item>@string/order_oldest_newest</item>
+        <item>@string/order_alphabetically_az</item>
+        <item>@string/order_alphabetically_za</item>
+    </string-array>
+
+    <string-array name="content_type">
+        <item>@string/content_type_all</item>
+        <item>@string/content_type_image</item>
+        <item>@string/content_type_video</item>
+    </string-array>
+
+    <string-array name="content_type_keys">
+        <item>ALL</item>
+        <item>IMAGE</item>
+        <item>VIDEO</item>
+    </string-array>
+
+    <string-array name="photos_order_keys">
+        <item>NEWEST_OLDEST</item>
+        <item>OLDEST_NEWEST</item>
+        <item>ALPHABETICALLY_A_Z</item>
+        <item>ALPHABETICALLY_Z_A</item>
+    </string-array>
+
+    <string-array name="all_assets_order">
+        <item>@string/order_newest_oldest</item>
+        <item>@string/order_oldest_newest</item>
+    </string-array>
+
+    <string-array name="all_assets_order_keys">
+        <item>NEWEST_OLDEST</item>
+        <item>OLDEST_NEWEST</item>
+    </string-array>
+
+    <string-array name="screensaver_type_keys">
+        <item>ALBUMS</item>
+        <item>RANDOM</item>
+        <item>RECENT</item>
+        <item>SIMILAR_TIME_PERIOD</item>
+    </string-array>
+
+    <string-array name="screensaver_type_values">
+        <item>@string/albums</item>
+        <item>@string/random</item>
+        <item>@string/recent</item>
+        <item>@string/seasonal</item>
+    </string-array>
+
+    <string-array name="recent_assets_months_back">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>9</item>
+        <item>10</item>
+        <item>11</item>
+        <item>12</item>
+    </string-array>
+
+    <string-array name="similar_assets_period_days">
+        <item>1</item>
+        <item>3</item>
+        <item>5</item>
+        <item>10</item>
+        <item>20</item>
+        <item>30</item>
+        <item>40</item>
+        <item>50</item>
+        <item>60</item>
+        <item>90</item>
+    </string-array>
+
+    <string-array name="similar_assets_years_back">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>9</item>
+        <item>10</item>
+        <item>15</item>
+        <item>20</item>
+        <item>25</item>
+        <item>30</item>
+        <item>40</item>
+        <item>50</item>
+        <item>100</item>
+    </string-array>
+
+</resources>

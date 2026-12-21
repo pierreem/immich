@@ -221,6 +221,7 @@ export const endpointTags: Record<ApiTag, string> = {
     'Specialized endpoints related to the timeline implementation used in the web application. External applications or tools should not use or rely on these endpoints, as they are subject to change without notice.',
   [ApiTag.Trash]:
     'Endpoints for managing the trash can, which includes assets that have been discarded. Items in the trash are automatically deleted after a configured amount of time.',
+  [ApiTag.Tv]: 'Endpoints to connect a TV to an album and for the TV app to fetch its photos.',
   [ApiTag.Upload]:
     'Endpoints for resumable uploads, which transfer an asset over one or more requests and can continue after an interruption.',
   [ApiTag.UsersAdmin]:

@@ -1,0 +1,39 @@
+<resources>
+    <string name="app_name" translatable="false">MediaSlider</string>
+    <string name="font_family" translatable="false">sans-serif-light</string>
+
+    <string name="album_name">Album Name</string>
+    <string name="camera">Camera Model</string>
+    <string name="city">City</string>
+    <string name="clock">Clock</string>
+    <string name="country">Country</string>
+    <string name="date">Date</string>
+    <string name="time">Time</string>
+    <string name="current_date">Current Date</string>
+    <string name="description">Description</string>
+    <string name="filename">Filename</string>
+    <string name="filepath">Filepath</string>
+    <string name="favorite">Favorite</string>
+    <string name="media_count">Media Count</string>
+    <string name="image_controller_next">Next</string>
+    <string name="people">People</string>
+    <string name="image_controller_previous">Previous</string>
+    <string name="slideshow">Slideshow</string>
+
+    <string name="media_mute">Mute</string>
+    <string name="media_unmute">Unmute</string>
+    <string name="media_play">Play</string>
+    <string name="media_pause">Pause</string>
+    <string name="slider_controls_interval_seconds">%1$d s</string>
+    <string name="slider_controls_interval">Slide interval</string>
+    <string name="slider_controls_shuffle">Shuffle</string>
+    <string name="slider_controls_details">Details</string>
+    <string name="slider_controls_overlay">Overlay</string>
+    <string name="open_in_external_player">Open in external player</string>
+    <string name="no_external_player_found">No external player found</string>
+    <string name="story_progress_count">%1$d/%2$d</string>
+
+    <string name="api_key" translatable="false">api_key</string>
+    <string name="authentication_url" translatable="false">authentication_url</string>
+    <string name="host_name" translatable="false">host_name</string>
+</resources>

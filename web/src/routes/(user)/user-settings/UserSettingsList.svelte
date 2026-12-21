@@ -19,6 +19,7 @@
     mdiLockSmart,
     mdiServerOutline,
     mdiShieldKeyOutline,
+    mdiTelevision,
     mdiTwoFactorAuthentication,
   } from '@mdi/js';
   import { t } from 'svelte-i18n';
@@ -33,6 +34,7 @@
   import OAuthSettings from './OAuthSettings.svelte';
   import PinCodeSettings from './PinCodeSettings.svelte';
   import SharingSettings from './SharingSettings.svelte';
+  import TvSettings from './TvSettings.svelte';
   import UserApiKeyList from './UserApiKeyList.svelte';
   import UserPasskeyList from './UserPasskeyList.svelte';
   import UserProfileSettings from './UserProfileSettings.svelte';
@@ -96,6 +98,10 @@
   subtitle={$t('google_photos_import_subtitle')}
 >
   <GooglePhotosImportSettings />
+</SettingAccordion>
+
+<SettingAccordion icon={mdiTelevision} key="tv" title={$t('tv')} subtitle={$t('tv_subtitle')}>
+  <TvSettings />
 </SettingAccordion>
 
 <SettingAccordion

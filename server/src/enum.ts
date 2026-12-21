@@ -36,6 +36,7 @@ export enum ImmichHeader {
   HlsInitSegment = 'x-immich-hls-msn',
   HlsPosition = 'x-immich-hls-pos',
   AssetData = 'x-immich-asset-data',
+  TvToken = 'x-immich-tv-token',
 }
 
 export enum ImmichQuery {
@@ -415,6 +416,7 @@ export enum SystemMetadataKey {
   TelegramNotifications = 'telegram-notifications',
   GooglePhotosImports = 'google-photos-imports',
   GoogleDriveAccounts = 'google-drive-accounts',
+  TvDevices = 'tv-devices',
 }
 
 export enum UserMetadataKey {
@@ -1307,6 +1309,17 @@ export enum ConfigVisibility {
   Admin = 'Admin',
 }
 
+export enum TvPairingStatus {
+  Waiting = 'waiting',
+  Connected = 'connected',
+  Expired = 'expired',
+}
+
+export const TvPairingStatusSchema = z
+  .enum(TvPairingStatus)
+  .describe('Progress of the connection of a TV')
+  .meta({ id: 'TvPairingStatus' });
+
 export enum ApiTag {
   Activities = 'Activities',
   Albums = 'Albums',
@@ -1349,6 +1362,7 @@ export enum ApiTag {
   Tags = 'Tags',
   Timeline = 'Timeline',
   Trash = 'Trash',
+  Tv = 'TV',
   Upload = 'Upload',
   UsersAdmin = 'Users (admin)',
   Users = 'Users',

@@ -538,7 +538,18 @@ export interface SystemMetadata extends Record<SystemMetadataKey, Record<string,
   [SystemMetadataKey.TelegramNotifications]: Record<string, TelegramNotificationSettings>;
   [SystemMetadataKey.GooglePhotosImports]: Record<string, GooglePhotosImportState>;
   [SystemMetadataKey.GoogleDriveAccounts]: Record<string, GoogleDriveAccount>;
+  [SystemMetadataKey.TvDevices]: Record<string, TvDevice>;
 }
+
+export type TvDevice = {
+  userId: string;
+  albumId: string;
+  name: string;
+  tokenHash: string;
+  apiKeyId?: string;
+  createdAt: string;
+  lastSeenAt?: string;
+};
 
 export type TelegramInvitedChat = { invitedBy: string; title: string };
 export type TelegramInvitation = { chatId: string; expiresAt: string };

@@ -161,6 +161,9 @@ export const QueryKeys = {
   // sessions
   sessions: () => ['sessions'],
 
+  // tv
+  tvDevices: () => ['tv', 'devices'],
+
   // shared links
   sharedLinks: () => ['shared-links'],
   mySharedLink: (params: Parameters<typeof getMySharedLink>[0]) => [...QueryKeys.sharedLinks(), 'me', params],

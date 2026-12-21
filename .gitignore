@@ -19,6 +19,7 @@ mobile/libisar.dylib
 mobile/ios/build
 
 packages/**/build
+web/static/immich-tv.apk
 mobile/android/fastlane/report.xml
 mobile/ios/fastlane/report.xml
 

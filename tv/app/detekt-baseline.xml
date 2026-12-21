@@ -1,0 +1,124 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:AssetUtil.kt:this.exifInfo != null &amp;&amp; this.exifInfo.exifImageHeight != null &amp;&amp; this.exifInfo.exifImageWidth != null &amp;&amp; this.exifInfo.exifImageHeight &gt; 0</ID>
+    <ID>CyclomaticComplexMethod:AssetUtil.kt:fun List&lt;Asset&gt;.toSliderItems: List&lt;SliderItemViewHolder&gt;</ID>
+    <ID>CyclomaticComplexMethod:publishToPlayStore.kt:PlayStorePublisher$@JvmStatic fun main</ID>
+    <ID>DestructuringDeclarationWithTooManyEntries:TimelineVideoDuration.kt:TimelineVideoDuration$val (h, m, s, _) = match.destructured</ID>
+    <ID>EmptyDefaultConstructor:ApiMetaDataProvider.kt:DateMetaDataProvider</ID>
+    <ID>EmptyFunctionBlock:CustomGlideModule.kt:CustomGlideModule${ }</ID>
+    <ID>EmptyFunctionBlock:LivePreference.kt:LivePreference.&lt;no name provided&gt;${ }</ID>
+    <ID>EmptyFunctionBlock:MultiPreference.kt:MultiPreference.&lt;no name provided&gt;${ }</ID>
+    <ID>EmptyFunctionBlock:UnsafeOkHttpClient.kt:UnsafeOkHttpClient.&lt;no name provided&gt;${ }</ID>
+    <ID>LongMethod:TimelineScrubberModel.kt:TimelineScrubberModel$fun buildStops: List&lt;TimelineScrubberStop&gt;</ID>
+    <ID>LongMethod:publishToPlayStore.kt:PlayStorePublisher$@JvmStatic fun main</ID>
+    <ID>MagicNumber:ApiClient.kt:ApiClient$200</ID>
+    <ID>MagicNumber:AssetUtil.kt:0.56</ID>
+    <ID>MagicNumber:AssetUtil.kt:1.1</ID>
+    <ID>MagicNumber:AssetUtil.kt:6</ID>
+    <ID>MagicNumber:AssetUtil.kt:8</ID>
+    <ID>MagicNumber:HomeScreenChannelManager.kt:HomeScreenChannelManager$5</ID>
+    <ID>MagicNumber:ResponseLoggingInterceptor.kt:ResponseLoggingInterceptor$500</ID>
+    <ID>MagicNumber:TimelineDateFormatter.kt:TimelineDateFormatter$6</ID>
+    <ID>MagicNumber:TimelineScrubberModel.kt:TimelineScrubberModel$10</ID>
+    <ID>MagicNumber:TimelineScrubberModel.kt:TimelineScrubberModel$7</ID>
+    <ID>MagicNumber:TimelineVideoDuration.kt:TimelineVideoDuration$1000</ID>
+    <ID>MagicNumber:TimelineVideoDuration.kt:TimelineVideoDuration$3600</ID>
+    <ID>MagicNumber:TimelineVideoDuration.kt:TimelineVideoDuration$60</ID>
+    <ID>MatchingDeclarationName:publishToPlayStore.kt:PlayStorePublisher</ID>
+    <ID>MaxLineLength:ApiClient.kt:ApiClient$contentType = contentType</ID>
+    <ID>MaxLineLength:ApiClient.kt:ApiClient$endDate = now.plusDays((PreferenceManager.get(SIMILAR_ASSETS_PERIOD_DAYS) / 2).toLong()).minusYears(it.toLong())</ID>
+    <ID>MaxLineLength:ApiClient.kt:ApiClient$fromDate = now.minusDays((PreferenceManager.get(SIMILAR_ASSETS_PERIOD_DAYS) / 2).toLong()).minusYears(it.toLong())</ID>
+    <ID>MaxLineLength:ApiClient.kt:ApiClient$return executeAPICall(200) { service.listPartners() }.map { partners -&gt; partners.sortedBy { it.name.lowercase() } }</ID>
+    <ID>MaxLineLength:ApiClient.kt:ApiClient$return executeAPICall(200) { service.listPeople() }.map { response -&gt; response.people.filter { !it.name.isNullOrBlank() } }</ID>
+    <ID>MaxLineLength:ApiClient.kt:ApiClient$suspend</ID>
+    <ID>MaxLineLength:ApiClient.kt:ApiClient$val</ID>
+    <ID>MaxLineLength:ApiClient.kt:ApiClient$withPartners = resolveTimelineWithPartners(userId, PreferenceManager.get(SHOW_PARTNER_PHOTOS_IN_TIMELINE))</ID>
+    <ID>MaxLineLength:ApiKeyCipher.kt:ApiKeyCipher$val</ID>
+    <ID>MaxLineLength:ApiUtil.kt:ApiUtil$// api key is added here if the user wants to open a video in an external video player, since the external player will not have access to the api key otherwise</ID>
+    <ID>MaxLineLength:ApiUtil.kt:ApiUtil$Either.Left("API key is missing the permission \"all\". Please adapt your permissions in the Immich web interface.")</ID>
+    <ID>MaxLineLength:ApiUtil.kt:ApiUtil$fun</ID>
+    <ID>MaxLineLength:ApiUtil.kt:ApiUtil$val baseMessage = parsed?.message?.toDisplayMessage(bodyString ?: "Unknown error") ?: (bodyString ?: "Unknown error")</ID>
+    <ID>MaxLineLength:ApiUtil.kt:ApiUtil$val validationErrors = parsed?.errors?.map { it.message.toDisplayMessage("") }?.filter { it.isNotBlank() }?.joinToString(", ")</ID>
+    <ID>MaxLineLength:ApiUtilTest.kt:ApiUtilTest$fun</ID>
+    <ID>MaxLineLength:AssetUtil.kt:portraitSliders.add(SliderItemViewHolder(first.toSliderItem(), queue.removeFirstOrNull()?.toSliderItem()))</ID>
+    <ID>MaxLineLength:AssetUtil.kt:return</ID>
+    <ID>MaxLineLength:AssetUtil.kt:return (aspectRatio != null &amp;&amp; (aspectRatio &lt;= 0.56 || aspectRatio &gt; 2.0)) &amp;&amp; this.type == SliderItemType.IMAGE.toString()</ID>
+    <ID>MaxLineLength:AssetUtil.kt:return (this.exifInfo?.orientation == 6 || this.exifInfo?.orientation == 8 || (aspectRatio != null &amp;&amp; aspectRatio &gt; 0.56 &amp;&amp; aspectRatio &lt;= 1.1)) &amp;&amp; this.type == SliderItemType.IMAGE.toString()</ID>
+    <ID>MaxLineLength:AuthFragmentStep1.kt:AuthFragmentStep1$//https://stackoverflow.com/questions/51060762/illegalargumentexception-navigation-destination-xxx-is-unknown-to-this-navcontr</ID>
+    <ID>MaxLineLength:AuthFragmentStep1.kt:AuthFragmentStep1$navController.navigate(AuthFragmentStep1Directions.actionGlobalHomeFragment(), NavOptions.Builder().setPopUpTo(R.id.authFragment, true).build())</ID>
+    <ID>MaxLineLength:AuthFragmentStep2.kt:AuthFragmentStep2$// there really does not seem to be a better way to handle hardware keyboard input or for example: adb shell input text myText</ID>
+    <ID>MaxLineLength:AuthFragmentStep2.kt:AuthFragmentStep2$navControl.navigate(AuthFragmentStep2Directions.actionGlobalHomeFragment(), NavOptions.Builder().setPopUpTo(R.id.authFragment, true).build())</ID>
+    <ID>MaxLineLength:AuthFragmentStep2.kt:AuthFragmentStep2$return getActionItemView(position)?.findViewById&lt;GuidedActionEditText&gt;(R.id.guidedactions_item_description)?.text.toString()</ID>
+    <ID>MaxLineLength:FilteredAssetLoader.kt:FilteredAssetLoader$suspend</ID>
+    <ID>MaxLineLength:HomeScreenChannelManager.kt:HomeScreenChannelManager$?:</ID>
+    <ID>MaxLineLength:HomeScreenChannelManager.kt:HomeScreenChannelManager$context.contentResolver.update(TvContractCompat.buildChannelUri(channel.id), updated.toContentValues(), null, null)</ID>
+    <ID>MaxLineLength:HomeScreenChannelManager.kt:HomeScreenChannelManager$private</ID>
+    <ID>MaxLineLength:HomeScreenChannelManager.kt:HomeScreenChannelManager$resolver.query(TvContractCompat.buildPreviewProgramsUriForChannel(channelId), null, null, null, null)</ID>
+    <ID>MaxLineLength:HomeScreenChannelManager.kt:HomeScreenChannelManager$resolver.update(TvContractCompat.buildPreviewProgramUri(existingProgramId), program.toContentValues(), null, null)</ID>
+    <ID>MaxLineLength:HomeScreenChannelManager.kt:HomeScreenChannelManager$val</ID>
+    <ID>MaxLineLength:HomeScreenChannelManager.kt:HomeScreenChannelManager$val posterArtUrl = ApiUtil.getThumbnailUrl(asset.id, "preview", includeApiKey = true) ?: return@forEachIndexed</ID>
+    <ID>MaxLineLength:HomeScreenChannelReceiver.kt:HomeScreenChannelReceiver$?.</ID>
+    <ID>MaxLineLength:HomeScreenChannelReceiver.kt:HomeScreenChannelReceiver$TvContractCompat.ACTION_PREVIEW_PROGRAM_BROWSABLE_DISABLED -&gt; handleProgramBrowsableDisabled(context, intent)</ID>
+    <ID>MaxLineLength:HomeScreenChannelReceiver.kt:HomeScreenChannelReceiver$val</ID>
+    <ID>MaxLineLength:LiveSharedPreferences.kt:LiveSharedPreferences$return</ID>
+    <ID>MaxLineLength:MainActivity.kt:MainActivity$if</ID>
+    <ID>MaxLineLength:MainActivity.kt:MainActivity$navController.navigate(R.id.action_to_photo_slider, ImmichMediaSliderArgs(timelineView = false).toBundle())</ID>
+    <ID>MaxLineLength:ScreenSaverAssetLoaderTest.kt:ScreenSaverAssetLoaderTest$val taggedAsset = asset("tagged-asset").copy(tags = listOf(Tag(null, java.util.Date(), "exclude_immich_tv", "")))</ID>
+    <ID>MaxLineLength:ScreenSaverService.kt:ScreenSaverService$if</ID>
+    <ID>NewLineAtEndOfFile:ApiClientFactory.kt:nl.giejay.android.tv.immich.api.ApiClientFactory.kt</ID>
+    <ID>NewLineAtEndOfFile:ApiUtil.kt:nl.giejay.android.tv.immich.api.util.ApiUtil.kt</ID>
+    <ID>NewLineAtEndOfFile:CustomGlideModule.kt:nl.giejay.android.tv.immich.shared.CustomGlideModule.kt</ID>
+    <ID>NewLineAtEndOfFile:CustomGlideModuleOld.kt:.CustomGlideModuleOld.kt</ID>
+    <ID>NewLineAtEndOfFile:Debouncer.kt:nl.giejay.android.tv.immich.shared.util.Debouncer.kt</ID>
+    <ID>NewLineAtEndOfFile:GuidedStepUtil.kt:nl.giejay.android.tv.immich.shared.guidedstep.GuidedStepUtil.kt</ID>
+    <ID>NewLineAtEndOfFile:ICard.kt:nl.giejay.android.tv.immich.card.ICard.kt</ID>
+    <ID>NewLineAtEndOfFile:KeyEventsViewModel.kt:nl.giejay.android.tv.immich.shared.viewmodel.KeyEventsViewModel.kt</ID>
+    <ID>NewLineAtEndOfFile:LivePreference.kt:nl.giejay.android.tv.immich.shared.prefs.LivePreference.kt</ID>
+    <ID>NewLineAtEndOfFile:LiveSharedPreferences.kt:nl.giejay.android.tv.immich.shared.prefs.LiveSharedPreferences.kt</ID>
+    <ID>NewLineAtEndOfFile:MultiPreference.kt:nl.giejay.android.tv.immich.shared.prefs.MultiPreference.kt</ID>
+    <ID>NewLineAtEndOfFile:ResponseLoggingInterceptor.kt:nl.giejay.android.tv.immich.api.interceptor.ResponseLoggingInterceptor.kt</ID>
+    <ID>NewLineAtEndOfFile:SizeLimitedQueue.kt:nl.giejay.android.tv.immich.shared.util.SizeLimitedQueue.kt</ID>
+    <ID>NewLineAtEndOfFile:UnsafeOkHttpClient.kt:nl.giejay.android.tv.immich.api.util.UnsafeOkHttpClient.kt</ID>
+    <ID>NewLineAtEndOfFile:Utils.kt:nl.giejay.android.tv.immich.shared.util.Utils.kt</ID>
+    <ID>NewLineAtEndOfFile:observeKey.kt:nl.giejay.android.tv.immich.shared.prefs.observeKey.kt</ID>
+    <ID>PrintStackTrace:publishToPlayStore.kt:PlayStorePublisher$e</ID>
+    <ID>ReturnCount:ApiUtil.kt:ApiUtil$suspend fun &lt;T&gt; executeAPICall: Either&lt;String, T&gt;</ID>
+    <ID>ReturnCount:AssetUtil.kt:fun List&lt;Asset&gt;.toSliderItems: List&lt;SliderItemViewHolder&gt;</ID>
+    <ID>ReturnCount:TimelineFocusActions.kt:TimelineFocusActions$fun resolve: TimelineFocusAction</ID>
+    <ID>ReturnCount:TimelineMosaicIndex.kt:TimelineMosaicIndex$fun positionForScrubberMonth: Int</ID>
+    <ID>ReturnCount:TimelineMosaicLayoutEngine.kt:TimelineMosaicLayoutEngine$fun isVerticalNeighborAllowed: Boolean</ID>
+    <ID>ReturnCount:TimelineMosaicLayoutEngine.kt:TimelineMosaicLayoutEngine$private fun pickVerticalNeighbor: String?</ID>
+    <ID>ReturnCount:TimelineScrubberModel.kt:TimelineScrubberModel$fun indexForMonth: Int</ID>
+    <ID>ReturnCount:TimelineVideoDuration.kt:TimelineVideoDuration$fun parseSeconds: Long?</ID>
+    <ID>ReturnCount:publishToPlayStore.kt:PlayStorePublisher$@JvmStatic fun main</ID>
+    <ID>SwallowedException:ApiKeyCipher.kt:ApiKeyCipher$e: IllegalArgumentException</ID>
+    <ID>SwallowedException:Utils.kt:Utils$e: IOException</ID>
+    <ID>TooGenericExceptionCaught:ApiClientFactory.kt:ApiClientFactory$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ApiKeyCipher.kt:ApiKeyCipher$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ApiMetaDataProvider.kt:AssetDetailCache$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ApiUtil.kt:ApiUtil$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:AuthenticationClient.kt:AuthenticationClient$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ChannelRegistry.kt:ChannelRegistryStore$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:HomeScreenChannelManager.kt:HomeScreenChannelManager$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:HomeScreenChannelReceiver.kt:HomeScreenChannelReceiver$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:UnsafeOkHttpClient.kt:UnsafeOkHttpClient$e: Exception</ID>
+    <ID>TooGenericExceptionThrown:UnsafeOkHttpClient.kt:UnsafeOkHttpClient$throw RuntimeException(e)</ID>
+    <ID>TooManyFunctions:ApiClient.kt:ApiClient</ID>
+    <ID>TooManyFunctions:ApiService.kt:ApiService</ID>
+    <ID>TooManyFunctions:HomeScreenChannelManager.kt:HomeScreenChannelManager</ID>
+    <ID>TooManyFunctions:PreferenceManager.kt:PreferenceManager</ID>
+    <ID>VariableNaming:AuthFragmentStep1.kt:AuthFragmentStep1$private val ACTION_CONTINUE = 3L</ID>
+    <ID>VariableNaming:AuthFragmentStep1.kt:AuthFragmentStep1$private val ACTION_DEMO = 1L</ID>
+    <ID>VariableNaming:AuthFragmentStep1.kt:AuthFragmentStep1$private val ACTION_PHONE_SIGN_IN = 2L</ID>
+    <ID>VariableNaming:AuthFragmentStep1.kt:AuthFragmentStep1$private val ACTION_SIGN_IN = 0L</ID>
+    <ID>VariableNaming:AuthFragmentStep1.kt:AuthFragmentStep1$private var SELECTED_OPTION: Long = ACTION_SIGN_IN</ID>
+    <ID>VariableNaming:AuthFragmentStep2.kt:AuthFragmentStep2$private val ACTION_API_KEY = 1L</ID>
+    <ID>VariableNaming:AuthFragmentStep2.kt:AuthFragmentStep2$private val ACTION_CHECK_CERTS = 2L</ID>
+    <ID>VariableNaming:AuthFragmentStep2.kt:AuthFragmentStep2$private val ACTION_CONTINUE = 4L</ID>
+    <ID>VariableNaming:AuthFragmentStep2.kt:AuthFragmentStep2$private val ACTION_DEBUG_MODE = 3L</ID>
+    <ID>VariableNaming:AuthFragmentStep2.kt:AuthFragmentStep2$private val ACTION_NAME = 0L</ID>
+    <ID>WildcardImport:publishToPlayStore.kt:import com.google.api.services.androidpublisher.model.*</ID>
+  </CurrentIssues>
+</SmellBaseline>

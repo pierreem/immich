@@ -1,6 +1,6 @@
 /**
  * Immich
- * 4.0.0-spe16
+ * 4.0.0-spe19
  * DO NOT MODIFY - This file has been generated using oazapfts.
  * See https://www.npmjs.com/package/oazapfts
  */
@@ -3495,6 +3495,55 @@ export type TimeBucketsResponseDto = {
 export type TrashResponseDto = {
     /** Number of items in trash */
     count: number;
+};
+export type TvDeviceResponseDto = {
+    /** Album shown on the TV */
+    albumId: string;
+    /** When the TV was connected */
+    createdAt: string;
+    /** TV ID */
+    id: string;
+    /** When the TV last fetched its photos */
+    lastSeenAt?: string;
+    /** Name of the TV */
+    name: string;
+};
+export type TvDeviceCreateDto = {
+    /** Album to show on the TV */
+    albumId: string;
+    /** Code shown by the TV */
+    code: string;
+};
+export type TvDeviceUpdateDto = {
+    /** Album to show on the TV */
+    albumId?: string;
+    /** Name of the TV */
+    name?: string;
+};
+export type TvPairingStatusResponseDto = {
+    status: TvPairingStatus;
+};
+export type TvPairingCreateDto = {
+    /** Name of the TV */
+    name: string;
+};
+export type TvPairingResponseDto = {
+    /** Code to enter in the account settings to connect the TV */
+    code: string;
+    /** When the code expires */
+    expiresAt: string;
+    /** Secret of the TV, to send in the x-immich-tv-token header, and its read-only API key once connected */
+    token: string;
+};
+export type TvPhotoDto = {
+    /** Asset ID */
+    id: string;
+    /** Changes when the photo has to be downloaded again */
+    version: string;
+};
+export type TvPhotosResponseDto = {
+    /** Photos to show today */
+    photos: TvPhotoDto[];
 };
 export type UserUpdateMeDto = {
     avatarColor?: UserAvatarColor | null;
@@ -8347,6 +8396,109 @@ export function restoreAssets({ bulkIdsDto }: {
     })));
 }
 /**
+ * List the connected TVs
+ */
+export function getTvDevices(opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: TvDeviceResponseDto[];
+    }>("/tv/devices", {
+        ...opts
+    }));
+}
+/**
+ * Connect a TV
+ */
+export function connectTvDevice({ tvDeviceCreateDto }: {
+    tvDeviceCreateDto: TvDeviceCreateDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 201;
+        data: TvDeviceResponseDto;
+    }>("/tv/devices", oazapfts.json({
+        ...opts,
+        method: "POST",
+        body: tvDeviceCreateDto
+    })));
+}
+/**
+ * Disconnect a TV
+ */
+export function disconnectTvDevice({ id }: {
+    id: string;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchText(`/tv/devices/${encodeURIComponent(id)}`, {
+        ...opts,
+        method: "DELETE"
+    }));
+}
+/**
+ * Update a TV
+ */
+export function updateTvDevice({ id, tvDeviceUpdateDto }: {
+    id: string;
+    tvDeviceUpdateDto: TvDeviceUpdateDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: TvDeviceResponseDto;
+    }>(`/tv/devices/${encodeURIComponent(id)}`, oazapfts.json({
+        ...opts,
+        method: "PUT",
+        body: tvDeviceUpdateDto
+    })));
+}
+/**
+ * Check whether a TV is connected
+ */
+export function getTvPairingStatus(opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: TvPairingStatusResponseDto;
+    }>("/tv/pairing", {
+        ...opts
+    }));
+}
+/**
+ * Start connecting a TV
+ */
+export function startTvPairing({ tvPairingCreateDto }: {
+    tvPairingCreateDto: TvPairingCreateDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 201;
+        data: TvPairingResponseDto;
+    }>("/tv/pairing", oazapfts.json({
+        ...opts,
+        method: "POST",
+        body: tvPairingCreateDto
+    })));
+}
+/**
+ * List the photos of a TV
+ */
+export function getTvPhotos(opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: TvPhotosResponseDto;
+    }>("/tv/photos", {
+        ...opts
+    }));
+}
+/**
+ * Download a photo of a TV
+ */
+export function getTvPhoto({ id }: {
+    id: string;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchBlob<{
+        status: 200;
+        data: Blob;
+    }>(`/tv/photos/${encodeURIComponent(id)}`, {
+        ...opts
+    }));
+}
+/**
  * Get upload options
  */
 export function getUploadOptions(opts?: Oazapfts.RequestOpts) {
@@ -9522,6 +9674,11 @@ export enum SyncRequestType {
 export enum AssetOrderBy {
     TakenAt = "takenAt",
     CreatedAt = "createdAt"
+}
+export enum TvPairingStatus {
+    Waiting = "waiting",
+    Connected = "connected",
+    Expired = "expired"
 }
 export enum WorkflowResult {
     Completed = "completed",

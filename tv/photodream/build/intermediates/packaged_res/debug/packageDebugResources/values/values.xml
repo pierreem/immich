@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="print_shadow_room">56dp</dimen>
+    <item name="animation" type="id"/>
+    <string name="date_format">EEEE  d MMMM</string>
+    <string name="dream_name">Immich TV: album</string>
+    <string name="empty_body">Choose an album for this TV in your account settings on Immich, under TV.</string>
+    <string name="empty_title">No pictures yet</string>
+    <string name="idle_minutes">Start screensaver after: %d minutes</string>
+    <string name="open_app">Open Immich TV</string>
+    <string name="open_location_settings">Open location settings</string>
+    <string name="option_animation">Ken Burns animation (zoom and drift)</string>
+    <string name="option_clock">Show the time and date</string>
+    <string name="option_clock_fades">Show the time briefly with each picture</string>
+    <string name="option_dates">Show when a picture was taken (month and year)</string>
+    <string name="option_prints">Three prints instead of full screen (no clips)</string>
+    <string name="option_sky">Sky that follows the time of day behind the prints</string>
+    <string name="option_weather">Show the weather (needs the TV\'s location)</string>
+    <string name="pair_status_connected">The photos come from the album chosen on %s, under TV in the account settings.</string>
+    <string name="pair_status_none">This TV is not connected. Open Immich TV to connect it.</string>
+    <string name="preview">Preview</string>
+    <string name="seconds_per_picture">Time per picture: %d seconds</string>
+    <string name="settings_title">Album screensaver</string>
+    <string name="weather_info">Uses the TV\'s rough location and Open-Meteo. Off: nothing goes over the network.</string>
+    <string name="weather_location_off">Location services are off on this TV: turn them on for the weather.</string>
+    <string name="weather_no_permission">Allow location access for the weather.</string>
+    <string name="weather_ok">Location is on. The weather is updated every 30 minutes.</string>
+</resources>

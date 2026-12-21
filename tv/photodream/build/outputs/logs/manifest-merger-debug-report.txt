@@ -1,0 +1,124 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:2:1-53:12
+INJECTED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:2:1-53:12
+	package
+		INJECTED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml
+	xmlns:tools
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:3:5-51
+	xmlns:android
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:2:11-69
+uses-feature#android.hardware.location
+ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:5:5-87
+	android:required
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:5:60-84
+	android:name
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:5:19-59
+uses-feature#android.hardware.location.network
+ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:6:5-95
+	android:required
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:6:68-92
+	android:name
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:6:19-67
+uses-permission#android.permission.INTERNET
+ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:8:5-67
+	android:name
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:8:22-64
+uses-permission#android.permission.ACCESS_COARSE_LOCATION
+ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:9:5-81
+	android:name
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:9:22-78
+uses-permission#android.permission.RECEIVE_BOOT_COMPLETED
+ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:10:5-81
+	android:name
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:10:22-78
+uses-permission#android.permission.WRITE_SETTINGS
+ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:11:5-12:47
+	tools:ignore
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:12:9-44
+	android:name
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:11:22-70
+application
+ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:14:5-52:19
+service#com.gathin.photodream.PhotoDream
+ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:15:9-25:19
+	android:label
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:17:13-47
+	android:exported
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:18:13-36
+	android:permission
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:19:13-71
+	android:name
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:16:13-39
+intent-filter#action:name:android.service.dreams.DreamService+category:name:android.intent.category.DEFAULT
+ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:20:13-23:29
+action#android.service.dreams.DreamService
+ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:21:17-78
+	android:name
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:21:25-75
+category#android.intent.category.DEFAULT
+ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:22:17-76
+	android:name
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:22:27-73
+meta-data#android.service.dream
+ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:24:13-93
+	android:resource
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:24:61-90
+	android:name
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:24:24-60
+activity#com.gathin.photodream.SlideshowActivity
+ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:27:9-37:20
+	android:label
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:30:13-47
+	android:exported
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:29:13-36
+	android:theme
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:31:13-86
+	android:name
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:28:13-46
+intent-filter#action:name:android.intent.action.MAIN+category:name:com.gathin.tvhome.category.DOCK_CARD
+ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:32:13-35:29
+action#android.intent.action.MAIN
+ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:33:17-69
+	android:name
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:33:25-66
+category#com.gathin.tvhome.category.DOCK_CARD
+ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:34:17-81
+	android:name
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:34:27-78
+meta-data#com.gathin.tvhome.card
+ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:36:13-100
+	android:resource
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:36:62-97
+	android:name
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:36:24-61
+activity#com.gathin.photodream.SettingsActivity
+ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:39:9-43:78
+	android:label
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:42:13-51
+	android:exported
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:41:13-36
+	android:theme
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:43:13-75
+	android:name
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:40:13-45
+receiver#com.gathin.photodream.IdleTimeout
+ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:45:9-51:20
+	android:exported
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:47:13-37
+	android:name
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:46:13-40
+intent-filter#action:name:android.intent.action.BOOT_COMPLETED
+ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:48:13-50:29
+action#android.intent.action.BOOT_COMPLETED
+ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:49:17-79
+	android:name
+		ADDED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:49:25-76
+uses-sdk
+INJECTED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml
+INJECTED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml
+	android:targetSdkVersion
+		INJECTED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml

@@ -1,0 +1,124 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    xmlns:tools="http://schemas.android.com/tools"
+4    package="com.gathin.photodream" >
+5
+6    <uses-sdk android:minSdkVersion="26" />
+6-->INJECTED
+6-->INJECTED
+7
+8    <uses-feature
+8-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:5:5-87
+9        android:name="android.hardware.location"
+9-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:5:19-59
+10        android:required="false" />
+10-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:5:60-84
+11    <uses-feature
+11-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:6:5-95
+12        android:name="android.hardware.location.network"
+12-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:6:19-67
+13        android:required="false" />
+13-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:6:68-92
+14
+15    <uses-permission android:name="android.permission.INTERNET" />
+15-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:8:5-67
+15-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:8:22-64
+16    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+16-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:9:5-81
+16-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:9:22-78
+17    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+17-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:10:5-81
+17-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:10:22-78
+18    <uses-permission
+18-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:11:5-12:47
+19        android:name="android.permission.WRITE_SETTINGS"
+19-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:11:22-70
+20        tools:ignore="ProtectedPermissions" />
+20-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:12:9-44
+21
+22    <application>
+22-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:14:5-52:19
+23        <service
+23-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:15:9-25:19
+24            android:name="com.gathin.photodream.PhotoDream"
+24-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:16:13-39
+25            android:exported="true"
+25-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:18:13-36
+26            android:label="@string/dream_name"
+26-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:17:13-47
+27            android:permission="android.permission.BIND_DREAM_SERVICE" >
+27-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:19:13-71
+28            <intent-filter>
+28-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:20:13-23:29
+29                <action android:name="android.service.dreams.DreamService" />
+29-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:21:17-78
+29-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:21:25-75
+30
+31                <category android:name="android.intent.category.DEFAULT" />
+31-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:22:17-76
+31-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:22:27-73
+32            </intent-filter>
+33
+34            <meta-data
+34-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:24:13-93
+35                android:name="android.service.dream"
+35-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:24:24-60
+36                android:resource="@xml/dream" />
+36-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:24:61-90
+37        </service>
+38
+39        <activity
+39-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:27:9-37:20
+40            android:name="com.gathin.photodream.SlideshowActivity"
+40-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:28:13-46
+41            android:exported="true"
+41-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:29:13-36
+42            android:label="@string/dream_name"
+42-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:30:13-47
+43            android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" >
+43-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:31:13-86
+44            <intent-filter>
+44-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:32:13-35:29
+45                <action android:name="android.intent.action.MAIN" />
+45-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:33:17-69
+45-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:33:25-66
+46
+47                <category android:name="com.gathin.tvhome.category.DOCK_CARD" />
+47-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:34:17-81
+47-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:34:27-78
+48            </intent-filter>
+49
+50            <meta-data
+50-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:36:13-100
+51                android:name="com.gathin.tvhome.card"
+51-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:36:24-61
+52                android:resource="@xml/module_card" />
+52-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:36:62-97
+53        </activity>
+54        <activity
+54-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:39:9-43:78
+55            android:name="com.gathin.photodream.SettingsActivity"
+55-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:40:13-45
+56            android:exported="true"
+56-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:41:13-36
+57            android:label="@string/settings_title"
+57-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:42:13-51
+58            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+58-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:43:13-75
+59
+60        <receiver
+60-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:45:9-51:20
+61            android:name="com.gathin.photodream.IdleTimeout"
+61-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:46:13-40
+62            android:exported="false" >
+62-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:47:13-37
+63            <intent-filter>
+63-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:48:13-50:29
+64                <action android:name="android.intent.action.BOOT_COMPLETED" />
+64-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:49:17-79
+64-->/Users/spe/dev/immich/tv/photodream/src/main/AndroidManifest.xml:49:25-76
+65            </intent-filter>
+66        </receiver>
+67    </application>
+68
+69</manifest>

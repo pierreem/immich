@@ -18210,6 +18210,340 @@
         "x-immich-state": "Stable"
       }
     },
+    "/tv/devices": {
+      "get": {
+        "description": "List the TVs of the user and the album each one shows.",
+        "operationId": "getTvDevices",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TvDeviceResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "List the connected TVs",
+        "tags": [
+          "TV"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4"
+          }
+        ],
+        "x-immich-permission": "album.read"
+      },
+      "post": {
+        "description": "Connect the TV that shows the given code and choose its album.",
+        "operationId": "connectTvDevice",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TvDeviceCreateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TvDeviceResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Connect a TV",
+        "tags": [
+          "TV"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4"
+          }
+        ],
+        "x-immich-permission": "album.read"
+      }
+    },
+    "/tv/devices/{id}": {
+      "delete": {
+        "description": "Disconnect a TV, which then removes the photos it downloaded.",
+        "operationId": "disconnectTvDevice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Disconnect a TV",
+        "tags": [
+          "TV"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4"
+          }
+        ],
+        "x-immich-permission": "album.read"
+      },
+      "put": {
+        "description": "Rename a TV or change the album it shows.",
+        "operationId": "updateTvDevice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TvDeviceUpdateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TvDeviceResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Update a TV",
+        "tags": [
+          "TV"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4"
+          }
+        ],
+        "x-immich-permission": "album.read"
+      }
+    },
+    "/tv/pairing": {
+      "get": {
+        "description": "Called by the TV app, with its token, while it waits for a user to enter the code.",
+        "operationId": "getTvPairingStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TvPairingStatusResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Check whether a TV is connected",
+        "tags": [
+          "TV"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4"
+          }
+        ]
+      },
+      "post": {
+        "description": "Called by the TV app to get the code that a user enters in the account settings.",
+        "operationId": "startTvPairing",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TvPairingCreateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TvPairingResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Start connecting a TV",
+        "tags": [
+          "TV"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4"
+          }
+        ]
+      }
+    },
+    "/tv/photos": {
+      "get": {
+        "description": "Called by the TV app, with its token. Large albums are sampled, with a new selection every day.",
+        "operationId": "getTvPhotos",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TvPhotosResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "List the photos of a TV",
+        "tags": [
+          "TV"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4"
+          }
+        ]
+      }
+    },
+    "/tv/photos/{id}": {
+      "get": {
+        "description": "Called by the TV app, with its token, for a photo of the album it shows.",
+        "operationId": "getTvPhoto",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Download a photo of a TV",
+        "tags": [
+          "TV"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4"
+          }
+        ]
+      }
+    },
     "/uploads": {
       "options": {
         "description": "Returns the limits for resumable uploads in the Upload-Limit header.",
@@ -20345,7 +20679,7 @@
     "contact": {},
     "description": "Immich API",
     "title": "Immich",
-    "version": "4.0.0-spe16"
+    "version": "4.0.0-spe19"
   },
   "tags": [
     {
@@ -20511,6 +20845,10 @@
     {
       "description": "Endpoints for managing the trash can, which includes assets that have been discarded. Items in the trash are automatically deleted after a configured amount of time.",
       "name": "Trash"
+    },
+    {
+      "description": "Endpoints to connect a TV to an album and for the TV app to fetch its photos.",
+      "name": "TV"
     },
     {
       "description": "Endpoints for resumable uploads, which transfer an asset over one or more requests and can continue after an interruption.",
@@ -36500,6 +36838,169 @@
         },
         "required": [
           "count"
+        ],
+        "type": "object"
+      },
+      "TvDeviceCreateDto": {
+        "properties": {
+          "albumId": {
+            "description": "Album to show on the TV",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          },
+          "code": {
+            "description": "Code shown by the TV",
+            "maxLength": 20,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "albumId",
+          "code"
+        ],
+        "type": "object"
+      },
+      "TvDeviceResponseDto": {
+        "properties": {
+          "albumId": {
+            "description": "Album shown on the TV",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "When the TV was connected",
+            "type": "string"
+          },
+          "id": {
+            "description": "TV ID",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          },
+          "lastSeenAt": {
+            "description": "When the TV last fetched its photos",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name of the TV",
+            "type": "string"
+          }
+        },
+        "required": [
+          "albumId",
+          "createdAt",
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "TvDeviceUpdateDto": {
+        "properties": {
+          "albumId": {
+            "description": "Album to show on the TV",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name of the TV",
+            "maxLength": 60,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TvPairingCreateDto": {
+        "properties": {
+          "name": {
+            "description": "Name of the TV",
+            "maxLength": 60,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "TvPairingResponseDto": {
+        "properties": {
+          "code": {
+            "description": "Code to enter in the account settings to connect the TV",
+            "type": "string"
+          },
+          "expiresAt": {
+            "description": "When the code expires",
+            "type": "string"
+          },
+          "token": {
+            "description": "Secret of the TV, to send in the x-immich-tv-token header, and its read-only API key once connected",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "expiresAt",
+          "token"
+        ],
+        "type": "object"
+      },
+      "TvPairingStatus": {
+        "description": "Progress of the connection of a TV",
+        "enum": [
+          "waiting",
+          "connected",
+          "expired"
+        ],
+        "type": "string"
+      },
+      "TvPairingStatusResponseDto": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/TvPairingStatus"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      },
+      "TvPhotoDto": {
+        "properties": {
+          "id": {
+            "description": "Asset ID",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          },
+          "version": {
+            "description": "Changes when the photo has to be downloaded again",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version"
+        ],
+        "type": "object"
+      },
+      "TvPhotosResponseDto": {
+        "properties": {
+          "photos": {
+            "description": "Photos to show today",
+            "items": {
+              "$ref": "#/components/schemas/TvPhotoDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "photos"
         ],
         "type": "object"
       },

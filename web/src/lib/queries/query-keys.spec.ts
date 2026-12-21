@@ -83,6 +83,7 @@ import { getAllSharedLinksQuery, getMySharedLinkQuery, getSharedLinkQuery } from
 import { getStackQuery } from '#lib/queries/stack.query.ts';
 import { getAllTagsQuery, getTagByIdQuery, getTagsForAssetsQuery } from '#lib/queries/tag.query.ts';
 import { getTimeBucketQuery, getTimeBucketsQuery } from '#lib/queries/timeline.query.ts';
+import { getTvDevicesQuery } from '#lib/queries/tv.query.ts';
 import {
   getUserAdminQuery,
   getUserCalendarHeatmapAdminQuery,
@@ -198,6 +199,7 @@ const queries: Record<string, QueryFactory> = {
   getServerVersionQuery: () => getServerVersionQuery(),
   getServerLicenseQuery: () => getServerLicenseQuery(),
   getSessionsQuery: () => getSessionsQuery(),
+  getTvDevicesQuery: () => getTvDevicesQuery(),
   getAllSharedLinksQuery: () => getAllSharedLinksQuery({ albumId: id }),
   getSharedLinkQuery: () => getSharedLinkQuery(id),
   getMySharedLinkQuery: () => getMySharedLinkQuery({ key: 'shared-key' }),

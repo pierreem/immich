@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dream_name">Immich TV : album</string>
+    <string name="date_format">EEEE d MMMM</string>
+    <string name="empty_title">Pas encore de photos</string>
+    <string name="empty_body">Choisissez un album pour cette télé dans les paramètres de votre compte Immich, section Télé.</string>
+    <string name="settings_title">Écran de veille de l’album</string>
+    <string name="option_clock">Afficher l’heure et la date</string>
+    <string name="option_clock_fades">Afficher brièvement l’heure à chaque photo</string>
+    <string name="option_dates">Afficher la date de la photo (mois et année)</string>
+    <string name="option_animation">Animation Ken Burns (zoom et mouvement)</string>
+    <string name="option_prints">Trois tirages au lieu du plein écran</string>
+    <string name="option_sky">Ciel selon l’heure de la journée derrière les tirages</string>
+    <string name="option_weather">Afficher la météo (nécessite la position de la télé)</string>
+    <string name="weather_info">Utilise la position approximative de la télé et Open-Meteo.</string>
+    <string name="weather_no_permission">Autorisez l’accès à la position pour la météo.</string>
+    <string name="weather_location_off">La localisation est désactivée sur cette télé : activez-la pour la météo.</string>
+    <string name="weather_ok">La localisation est active. La météo est mise à jour toutes les 30 minutes.</string>
+    <string name="open_location_settings">Ouvrir les réglages de localisation</string>
+    <string name="preview">Aperçu</string>
+    <string name="seconds_per_picture">Durée par photo : %d secondes</string>
+    <string name="idle_minutes">Démarrer l’écran de veille après : %d minutes</string>
+    <string name="open_app">Ouvrir Immich TV</string>
+    <string name="pair_status_none">Cette télé n’est pas connectée. Ouvrez Immich TV pour la connecter.</string>
+    <string name="pair_status_connected">Les photos viennent de l’album choisi sur %s, section Télé des paramètres du compte.</string>
+</resources>
