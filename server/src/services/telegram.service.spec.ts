@@ -927,6 +927,37 @@ describe(TelegramService.name, () => {
       );
     });
 
+    it('should add the kept picture when the media sent again was merged into it', async () => {
+      const keeperId = newUuid();
+      vitest
+        .spyOn(AssetMediaService.prototype, 'uploadAsset')
+        .mockResolvedValue({ id: 'asset-id', status: AssetMediaStatus.DUPLICATE });
+      mocks.asset.getMetadataByKey.mockResolvedValue({ value: { mergedInto: keeperId } } as any);
+      mocks.asset.getById.mockResolvedValue({ id: keeperId, ownerId: owner.id, deletedAt: null } as any);
+      mocks.album.getAll.mockResolvedValue([
+        { ...album, albumUsers: [{ user: owner, role: AlbumUserRole.Owner }] },
+      ] as any);
+
+      await sut.handleMessage(privatePhoto({ caption: '/in Vacances' }));
+
+      expect(AlbumService.prototype.addAssets).toHaveBeenCalledWith(expect.anything(), album.id, { ids: [keeperId] });
+      expect(mocks.trash.restoreAll).not.toHaveBeenCalled();
+    });
+
+    it('should restore the media sent again when the kept picture belongs to someone else', async () => {
+      const keeperId = newUuid();
+      vitest
+        .spyOn(AssetMediaService.prototype, 'uploadAsset')
+        .mockResolvedValue({ id: 'asset-id', status: AssetMediaStatus.DUPLICATE });
+      mocks.asset.getMetadataByKey.mockResolvedValue({ value: { mergedInto: keeperId } } as any);
+      mocks.asset.getById.mockResolvedValue({ id: keeperId, ownerId: member.id, deletedAt: null } as any);
+      mocks.trash.restoreAll.mockResolvedValue(1);
+
+      await sut.handleMessage(privatePhoto());
+
+      expect(mocks.trash.restoreAll).toHaveBeenCalledWith(['asset-id']);
+    });
+
     it('should add waiting media to the chosen album', async () => {
       await sut.handleMessage(privateMessage({ text: '/in Vacances' }));
       await sut.handleMessage(privatePhoto());

@@ -520,6 +520,8 @@ describe(DuplicateService.name, () => {
 
   describe('handleSearchDuplicates', () => {
     beforeEach(() => {
+      mocks.album.getCoMemberIds.mockResolvedValue([]);
+      mocks.duplicateRepository.searchTelegramCopies.mockResolvedValue([]);
       mocks.systemMetadata.get.mockResolvedValue({
         machineLearning: {
           enabled: true,

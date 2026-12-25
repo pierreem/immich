@@ -58,6 +58,8 @@ export type EmbeddedImage = {
   photometricInterpretation?: number;
 };
 
+export type Luminance = { values: Float32Array; width: number; height: number };
+
 @Injectable()
 export class MediaRepository {
   constructor(private logger: LoggingRepository) {
@@ -179,6 +181,18 @@ export class MediaRepository {
     const { rgbaToThumbHash } = await import('thumbhash');
     const { data, width, height } = await image.pixels(this.transform({ ...options, fit: 'inside', size: 100 }));
     return Buffer.from(rgbaToThumbHash(width, height, data));
+  }
+
+  async getLuminance(input: string, size: number): Promise<Luminance> {
+    using image = await this.decodeImage(input, { profile: 'srgb', strict: false });
+    const { data, width, height } = await image.pixels(this.transform({ size, fit: 'inside' }));
+    const channels = data.length / (width * height);
+    const values = new Float32Array(width * height);
+    for (let i = 0; i < values.length; i++) {
+      const offset = i * channels;
+      values[i] = 0.299 * data[offset] + 0.587 * data[offset + 1] + 0.114 * data[offset + 2];
+    }
+    return { values, width, height };
   }
 
   async probe(input: string, options?: ProbeOptions): Promise<VideoInfo> {

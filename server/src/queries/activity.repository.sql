@@ -62,6 +62,24 @@ where
 returning
   "albumId"
 
+-- ActivityRepository.moveToAsset
+update "activity"
+set
+  "assetId" = $1
+where
+  "activity"."assetId" = $2
+  and not exists (
+    select
+    from
+      "activity" as "existing"
+    where
+      "existing"."assetId" = $3
+      and "existing"."isLiked" = $4
+      and "existing"."isLiked" = "activity"."isLiked"
+      and "existing"."albumId" = "activity"."albumId"
+      and "existing"."userId" = "activity"."userId"
+  )
+
 -- ActivityRepository.getStatistics
 select
   count(*) filter (

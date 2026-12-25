@@ -416,3 +416,23 @@ from
 where
   "album_asset"."assetId" = $2
 on conflict do nothing
+
+-- AlbumRepository.replaceThumbnailAsset
+update "album"
+set
+  "albumThumbnailAssetId" = $1
+where
+  "albumThumbnailAssetId" = $2
+
+-- AlbumRepository.getCoMemberIds
+select distinct
+  "other"."userId"
+from
+  "album_user" as "own"
+  inner join "album" on "album"."id" = "own"."albumId"
+  inner join "album_user" as "other" on "other"."albumId" = "own"."albumId"
+  inner join "user" on "user"."id" = "other"."userId"
+where
+  "own"."userId" = $1
+  and "album"."deletedAt" is null
+  and "user"."deletedAt" is null

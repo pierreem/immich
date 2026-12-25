@@ -1,16 +1,36 @@
 import { Injectable } from '@nestjs/common';
+import { ASSET_VISIBILITY_DEPENDENT_PATHS } from 'src/constants.js';
 import { OnJob } from 'src/decorators.js';
 import { BulkIdErrorReason, BulkIdResponseDto, BulkIdsDto } from 'src/dtos/asset-ids.response.dto.js';
 import { MapAsset, mapAsset } from 'src/dtos/asset-response.dto.js';
 import { AuthDto } from 'src/dtos/auth.dto.js';
 import { DuplicateResolveDto, DuplicateResolveGroupDto, DuplicateResponseDto } from 'src/dtos/duplicate.dto.js';
-import { AssetStatus, AssetVisibility, DatabaseLock, JobName, JobStatus, Permission, QueueName } from 'src/enum.js';
+import {
+  AssetMetadataKey,
+  AssetStatus,
+  AssetType,
+  AssetVisibility,
+  DatabaseLock,
+  JobName,
+  JobStatus,
+  Permission,
+  QueueName,
+} from 'src/enum.js';
+import type { DuplicateRepository } from 'src/repositories/duplicate.repository.js';
 import { AssetDuplicateResult } from 'src/repositories/search.repository.js';
 import { Resource } from 'src/resource-paths.js';
+import { AssetService } from 'src/services/asset.service.js';
 import { BaseService } from 'src/services/base.service.js';
 import type { JobOf } from 'src/types.js';
 import { suggestDuplicateKeepAssetIds } from 'src/utils/duplicate.js';
 import { batched, isDuplicateDetectionEnabled } from 'src/utils/misc.js';
+import {
+  LUMINANCE_SIZE,
+  chooseTelegramMerge,
+  getPixelCount,
+  hasSameDuration,
+  isSamePicture,
+} from 'src/utils/telegram-duplicate.js';
 
 type ResolveRequest = {
   assetUpdate: {
@@ -31,6 +51,8 @@ type ResolveRequest = {
 
   mergedTagValues: string[];
 };
+
+type TelegramMergeRow = Awaited<ReturnType<DuplicateRepository['getForTelegramMerge']>>[number];
 
 const uniqueNonEmptyLines = (values: Array<string | null | undefined>): string[] => {
   const unique = new Set<string>();
@@ -363,6 +385,14 @@ export class DuplicateService extends BaseService {
         return JobStatus.Failed;
       }
 
+      const removedIds = await this.mergeTelegramCopies(
+        { ...asset, embedding: asset.embedding },
+        machineLearning.duplicateDetection.maxDistance,
+      );
+      if (removedIds.has(asset.id)) {
+        return JobStatus.Success;
+      }
+
       const duplicateAssets = await this.duplicateRepository.search({
         assetId: asset.id,
         embedding: asset.embedding,
@@ -387,6 +417,135 @@ export class DuplicateService extends BaseService {
 
       return JobStatus.Success;
     });
+  }
+
+  private async mergeTelegramCopies(
+    asset: { id: string; ownerId: string; type: AssetType; embedding: string },
+    maxDistance: number,
+  ): Promise<Set<string>> {
+    const removedIds = new Set<string>();
+    const isTelegram = !!(await this.assetRepository.getMetadataByKey(asset.id, AssetMetadataKey.Telegram));
+    const coMemberIds = await this.albumRepository.getCoMemberIds(asset.ownerId);
+    const options = {
+      assetId: asset.id,
+      embedding: asset.embedding,
+      maxDistance,
+      type: asset.type,
+      userIds: [...new Set([asset.ownerId, ...coMemberIds])],
+    };
+    const matches = isTelegram
+      ? await this.duplicateRepository.search(options)
+      : await this.duplicateRepository.searchTelegramCopies(options);
+    if (matches.length === 0) {
+      return removedIds;
+    }
+
+    const assets = await this.duplicateRepository.getForTelegramMerge([
+      asset.id,
+      ...matches.map(({ assetId }) => assetId),
+    ]);
+    const current = assets.find(({ id }) => id === asset.id);
+    if (!current) {
+      return removedIds;
+    }
+
+    const candidates = assets
+      .filter((candidate) => candidate.id !== asset.id && candidate.isTelegram !== isTelegram)
+      .toSorted(
+        (a, b) =>
+          getPixelCount(b) - getPixelCount(a) ||
+          Number(b.ownerId === current.ownerId) - Number(a.ownerId === current.ownerId),
+      );
+
+    for (const candidate of candidates) {
+      const [telegram, personal] = isTelegram ? [current, candidate] : [candidate, current];
+      const merge = chooseTelegramMerge(telegram, personal);
+      if (!merge || !hasSameDuration(telegram, personal) || !(await this.isSamePreview(telegram, personal))) {
+        continue;
+      }
+
+      await this.replaceAsset(merge.keep, merge.remove);
+      removedIds.add(merge.remove.id);
+      if (merge.remove.id === asset.id) {
+        break;
+      }
+    }
+
+    return removedIds;
+  }
+
+  private async isSamePreview(a: { previewPath: string | null }, b: { previewPath: string | null }) {
+    if (!a.previewPath || !b.previewPath) {
+      return false;
+    }
+
+    return isSamePicture(
+      await this.mediaRepository.getLuminance(a.previewPath, LUMINANCE_SIZE),
+      await this.mediaRepository.getLuminance(b.previewPath, LUMINANCE_SIZE),
+    );
+  }
+
+  private async replaceAsset(keep: TelegramMergeRow, remove: TelegramMergeRow) {
+    const ids = { sourceAssetId: remove.id, targetAssetId: keep.id };
+    await this.albumRepository.copyAlbums(ids);
+    await this.activityRepository.moveToAsset(ids);
+    await this.albumRepository.replaceThumbnailAsset(ids);
+
+    if (keep.ownerId === remove.ownerId) {
+      await this.sharedLinkAssetRepository.copySharedLinks(ids);
+      if (remove.isFavorite && !keep.isFavorite) {
+        await this.assetRepository.update({ id: keep.id, isFavorite: true });
+      }
+    }
+
+    if (remove.isTelegram) {
+      await this.assetRepository.upsertMetadata(remove.id, [
+        { key: AssetMetadataKey.Telegram, value: { mergedInto: keep.id } },
+      ]);
+    } else {
+      await this.copyCaptureDetails(keep, remove);
+    }
+
+    const { trash } = await this.getConfig({ withCache: true });
+    await this.assetRepository.updateAll([remove.id], {
+      deletedAt: new Date(),
+      status: trash.enabled ? AssetStatus.Trashed : AssetStatus.Deleted,
+      duplicateId: null,
+    });
+    await this.eventRepository.emit(trash.enabled ? 'AssetTrashAll' : 'AssetDeleteAll', {
+      assetIds: [remove.id],
+      userId: remove.ownerId,
+    });
+
+    this.resourceRepository.send({
+      userIds: [...new Set([keep.ownerId, remove.ownerId])],
+      changed: [Resource.assets(), ...ASSET_VISIBILITY_DEPENDENT_PATHS],
+    });
+    for (const { id, members } of remove.albums) {
+      this.resourceRepository.send({ userIds: members.map(({ userId }) => userId), changed: [Resource.album({ id })] });
+    }
+
+    this.logger.log(`Merged asset ${remove.id} into ${keep.id}, which has the best quality`);
+  }
+
+  private async copyCaptureDetails(keep: TelegramMergeRow, remove: TelegramMergeRow) {
+    const [source] = await this.assetRepository.getByIdsWithAllRelationsButStacks([remove.id]);
+    const owner = await this.userRepository.get(remove.ownerId, {});
+    if (!source?.exifInfo || !owner) {
+      return;
+    }
+
+    const { dateTimeOriginal, latitude, longitude, description } = source.exifInfo;
+    await BaseService.create(AssetService, this).updateAll(
+      { user: owner },
+      {
+        ids: [keep.id],
+        dateTimeOriginal: dateTimeOriginal ? new Date(dateTimeOriginal).toISOString() : undefined,
+        latitude: latitude ?? undefined,
+        longitude: longitude ?? undefined,
+        description: description || undefined,
+      },
+    );
   }
 
   private async updateDuplicates(

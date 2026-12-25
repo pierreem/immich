@@ -10,6 +10,7 @@ export const newMediaRepositoryMock = (): Mocked<RepositoryInterface<MediaReposi
     generateThumbhash: vitest.fn().mockResolvedValue(Buffer.from('')),
     decodeImage: vitest.fn().mockResolvedValue({ [Symbol.dispose]: vitest.fn() }),
     getEmbeddedImages: vitest.fn().mockResolvedValue([]),
+    getLuminance: vitest.fn().mockResolvedValue({ values: new Float32Array(1), width: 1, height: 1 }),
     probe: vitest.fn(),
     probePackets: vitest.fn().mockResolvedValue({
       totalDuration: 0,

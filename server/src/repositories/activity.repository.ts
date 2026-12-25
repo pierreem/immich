@@ -66,6 +66,28 @@ export class ActivityRepository {
     return this.db.deleteFrom('activity').where('id', '=', asUuid(id)).returning('albumId').executeTakeFirst();
   }
 
+  @GenerateSql({ params: [{ sourceAssetId: DummyValue.UUID, targetAssetId: DummyValue.UUID }] })
+  async moveToAsset({ sourceAssetId, targetAssetId }: { sourceAssetId: string; targetAssetId: string }) {
+    await this.db
+      .updateTable('activity')
+      .set({ assetId: targetAssetId })
+      .where('activity.assetId', '=', sourceAssetId)
+      .where((eb) =>
+        eb.not(
+          eb.exists(
+            eb
+              .selectFrom('activity as existing')
+              .where('existing.assetId', '=', targetAssetId)
+              .where('existing.isLiked', '=', true)
+              .whereRef('existing.isLiked', '=', 'activity.isLiked')
+              .whereRef('existing.albumId', '=', 'activity.albumId')
+              .whereRef('existing.userId', '=', 'activity.userId'),
+          ),
+        ),
+      )
+      .execute();
+  }
+
   @GenerateSql({ params: [{ albumId: DummyValue.UUID, assetId: DummyValue.UUID }] })
   async getStatistics({
     albumId,

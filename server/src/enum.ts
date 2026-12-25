@@ -432,6 +432,7 @@ export const UserMetadataKeySchema = z
 
 export enum AssetMetadataKey {
   MobileApp = 'mobile-app',
+  Telegram = 'telegram',
 }
 
 export enum UserAvatarColor {

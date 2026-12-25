@@ -442,4 +442,30 @@ export class AlbumRepository {
       .onConflict((oc) => oc.doNothing())
       .execute();
   }
+
+  @GenerateSql({ params: [{ sourceAssetId: DummyValue.UUID, targetAssetId: DummyValue.UUID }] })
+  async replaceThumbnailAsset({ sourceAssetId, targetAssetId }: { sourceAssetId: string; targetAssetId: string }) {
+    await this.db
+      .updateTable('album')
+      .set({ albumThumbnailAssetId: targetAssetId })
+      .where('albumThumbnailAssetId', '=', sourceAssetId)
+      .execute();
+  }
+
+  @GenerateSql({ params: [DummyValue.UUID] })
+  async getCoMemberIds(userId: string) {
+    const members = await this.db
+      .selectFrom('album_user as own')
+      .innerJoin('album', 'album.id', 'own.albumId')
+      .innerJoin('album_user as other', 'other.albumId', 'own.albumId')
+      .innerJoin('user', 'user.id', 'other.userId')
+      .select('other.userId')
+      .distinct()
+      .where('own.userId', '=', userId)
+      .where('album.deletedAt', 'is', null)
+      .where('user.deletedAt', 'is', null)
+      .execute();
+
+    return members.map(({ userId }) => userId);
+  }
 }

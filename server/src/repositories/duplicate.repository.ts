@@ -5,7 +5,7 @@ import { InjectKysely } from 'nestjs-kysely';
 import { columns } from 'src/database.js';
 import { Chunked, DummyValue, GenerateSql } from 'src/decorators.js';
 import { MapAsset } from 'src/dtos/asset-response.dto.js';
-import { AssetType, VectorIndex } from 'src/enum.js';
+import { AssetFileType, AssetMetadataKey, AssetType, VectorIndex } from 'src/enum.js';
 import { probes } from 'src/repositories/database.repository.js';
 import { DB } from 'src/schema/index.js';
 import { AssetExifTable } from 'src/schema/tables/asset-exif.table.js';
@@ -230,6 +230,95 @@ export class DuplicateRepository {
       .where((eb) =>
         eb.or([eb('duplicateId', '=', anyUuid(options.sourceIds)), eb('id', '=', anyUuid(options.assetIds))]),
       )
+      .execute();
+  }
+
+  @GenerateSql({
+    params: [
+      {
+        assetId: DummyValue.UUID,
+        embedding: DummyValue.VECTOR,
+        maxDistance: 0.6,
+        type: AssetType.Image,
+        userIds: [DummyValue.UUID],
+      },
+    ],
+  })
+  searchTelegramCopies({ assetId, embedding, maxDistance, type, userIds }: DuplicateSearch) {
+    return this.db
+      .selectFrom('asset')
+      .$call(withDefaultVisibility)
+      .innerJoin('asset_metadata', (join) =>
+        join.onRef('asset_metadata.assetId', '=', 'asset.id').on('asset_metadata.key', '=', AssetMetadataKey.Telegram),
+      )
+      .innerJoin('smart_search', 'asset.id', 'smart_search.assetId')
+      .select('asset.id as assetId')
+      .where('asset.ownerId', '=', anyUuid(userIds))
+      .where('asset.deletedAt', 'is', null)
+      .where('asset.type', '=', type)
+      .where('asset.id', '!=', asUuid(assetId))
+      .where('asset.stackId', 'is', null)
+      .where(sql<number>`smart_search.embedding <=> ${embedding}`, '<=', maxDistance)
+      .execute();
+  }
+
+  @GenerateSql({ params: [[DummyValue.UUID]] })
+  getForTelegramMerge(assetIds: string[]) {
+    return this.db
+      .selectFrom('asset')
+      .select([
+        'asset.id',
+        'asset.ownerId',
+        'asset.type',
+        'asset.duration',
+        'asset.width',
+        'asset.height',
+        'asset.visibility',
+        'asset.isFavorite',
+        'asset.isEdited',
+        'asset.isExternal',
+        'asset.livePhotoVideoId',
+      ])
+      .select((eb) => [
+        eb
+          .selectFrom('asset_file')
+          .select('asset_file.path')
+          .whereRef('asset_file.assetId', '=', 'asset.id')
+          .where('asset_file.type', '=', AssetFileType.Preview)
+          .where('asset_file.isEdited', '=', false)
+          .limit(1)
+          .as('previewPath'),
+        eb
+          .exists(
+            eb
+              .selectFrom('asset_metadata')
+              .whereRef('asset_metadata.assetId', '=', 'asset.id')
+              .where('asset_metadata.key', '=', AssetMetadataKey.Telegram),
+          )
+          .$castTo<boolean>()
+          .as('isTelegram'),
+        eb
+          .exists(eb.selectFrom('shared_link_asset').whereRef('shared_link_asset.assetId', '=', 'asset.id'))
+          .$castTo<boolean>()
+          .as('isInSharedLink'),
+      ])
+      .select((eb) =>
+        jsonArrayFrom(
+          eb
+            .selectFrom('album_asset')
+            .innerJoin('album', 'album.id', 'album_asset.albumId')
+            .select('album.id')
+            .select((eb) =>
+              jsonArrayFrom(
+                eb.selectFrom('album_user').select('album_user.userId').whereRef('album_user.albumId', '=', 'album.id'),
+              ).as('members'),
+            )
+            .whereRef('album_asset.assetId', '=', 'asset.id')
+            .where('album.deletedAt', 'is', null),
+        ).as('albums'),
+      )
+      .where('asset.id', '=', anyUuid(assetIds))
+      .where('asset.deletedAt', 'is', null)
       .execute();
   }
 }

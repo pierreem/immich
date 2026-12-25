@@ -3,9 +3,18 @@ import { setTimeout } from 'node:timers/promises';
 import { StorageCore } from 'src/cores/storage.core.js';
 import { UserAdmin } from 'src/database.js';
 import { OnEvent } from 'src/decorators.js';
+import { AssetMediaStatus } from 'src/dtos/asset-media-response.dto.js';
 import { AuthDto } from 'src/dtos/auth.dto.js';
 import { SystemConfig } from 'src/dtos/config.dto.js';
-import { AlbumUserRole, ImmichWorker, NotificationType, StorageFolder, SystemMetadataKey } from 'src/enum.js';
+import {
+  AlbumUserRole,
+  AssetMetadataKey,
+  ImmichWorker,
+  JobName,
+  NotificationType,
+  StorageFolder,
+  SystemMetadataKey,
+} from 'src/enum.js';
 import type { ArgOf } from 'src/repositories/event.repository.js';
 import {
   TelegramApiError,
@@ -773,6 +782,7 @@ export class TelegramService extends BaseService {
       const assetId = await this.importMedia(owner, message);
       const albumService = BaseService.create(AlbumService, this);
       const [result] = await albumService.addAssets(this.getAuth(owner), album.id, { ids: [assetId] });
+      await this.queueDuplicateDetection([assetId]);
       if (notify) {
         await this.reply(
           replyTo,
@@ -870,6 +880,7 @@ export class TelegramService extends BaseService {
       } else if (album) {
         const albumService = BaseService.create(AlbumService, this);
         await albumService.addAssets(this.getAuth(user), album.albumId, { ids: [assetId] });
+        await this.queueDuplicateDetection([assetId]);
       }
 
       await this.react(message, SUCCESS_REACTION);
@@ -936,6 +947,7 @@ export class TelegramService extends BaseService {
 
     const auth = this.getAuth(user);
     const albumService = BaseService.create(AlbumService, this);
+    pending.assetIds = await Promise.all(pending.assetIds.map((id) => this.resolveMergedAsset(user, id)));
     const count = pending.assetIds.length;
     let album: AlbumTarget | null = null;
     let text: string;
@@ -958,6 +970,10 @@ export class TelegramService extends BaseService {
         await albumService.addAssets(auth, album.albumId, { ids: pending.assetIds });
       }
       text = TelegramMessages.addedToAlbum(album.albumName, count);
+    }
+
+    if (album) {
+      await this.queueDuplicateDetection(pending.assetIds);
     }
 
     pending.resolved = album;
@@ -1023,18 +1039,45 @@ export class TelegramService extends BaseService {
       const sentAt = new Date(message.date * 1000);
 
       const assetMediaService = BaseService.create(AssetMediaService, this);
-      const { id } = await assetMediaService.uploadAsset(
+      const { id, status } = await assetMediaService.uploadAsset(
         this.getAuth(owner),
-        { fileCreatedAt: sentAt, fileModifiedAt: sentAt, filename: media.filename },
+        {
+          fileCreatedAt: sentAt,
+          fileModifiedAt: sentAt,
+          filename: media.filename,
+          metadata: [{ key: AssetMetadataKey.Telegram, value: {} }],
+        },
         { uuid, checksum, originalPath, originalName: media.filename, size },
       );
-      return id;
+      return status === AssetMediaStatus.DUPLICATE ? this.resolveMergedAsset(owner, id) : id;
     } catch (error) {
       if (originalPath) {
         await this.storageRepository.unlink(originalPath);
       }
       throw error;
     }
+  }
+
+  private async resolveMergedAsset(owner: UserAdmin, assetId: string): Promise<string> {
+    const metadata = await this.assetRepository.getMetadataByKey(assetId, AssetMetadataKey.Telegram);
+    const mergedInto = metadata?.value.mergedInto;
+    if (typeof mergedInto !== 'string') {
+      return assetId;
+    }
+
+    const keeper = await this.assetRepository.getById(mergedInto);
+    if (keeper && !keeper.deletedAt && keeper.ownerId === owner.id) {
+      return keeper.id;
+    }
+
+    await this.trashRepository.restoreAll([assetId]);
+    await this.assetRepository.upsertMetadata(assetId, [{ key: AssetMetadataKey.Telegram, value: {} }]);
+    await this.eventRepository.emit('AssetRestoreAll', { assetIds: [assetId], userId: owner.id });
+    return assetId;
+  }
+
+  private async queueDuplicateDetection(assetIds: string[]) {
+    await this.jobRepository.queueAll(assetIds.map((id) => ({ name: JobName.AssetDetectDuplicates, data: { id } })));
   }
 
   private async moveLocalBotApiFile(source: string, destination: string) {

@@ -185,3 +185,94 @@ where
     "duplicateId" = any ($1::uuid[])
     or "id" = any ($2::uuid[])
   )
+
+-- DuplicateRepository.searchTelegramCopies
+select
+  "asset"."id" as "assetId"
+from
+  "asset"
+  inner join "asset_metadata" on "asset_metadata"."assetId" = "asset"."id"
+  and "asset_metadata"."key" = $1
+  inner join "smart_search" on "asset"."id" = "smart_search"."assetId"
+where
+  "asset"."visibility" in ('archive', 'timeline')
+  and "asset"."ownerId" = any ($2::uuid[])
+  and "asset"."deletedAt" is null
+  and "asset"."type" = $3
+  and "asset"."id" != $4::uuid
+  and "asset"."stackId" is null
+  and smart_search.embedding <=> $5 <= $6
+
+-- DuplicateRepository.getForTelegramMerge
+select
+  "asset"."id",
+  "asset"."ownerId",
+  "asset"."type",
+  "asset"."duration",
+  "asset"."width",
+  "asset"."height",
+  "asset"."visibility",
+  "asset"."isFavorite",
+  "asset"."isEdited",
+  "asset"."isExternal",
+  "asset"."livePhotoVideoId",
+  (
+    select
+      "asset_file"."path"
+    from
+      "asset_file"
+    where
+      "asset_file"."assetId" = "asset"."id"
+      and "asset_file"."type" = $1
+      and "asset_file"."isEdited" = $2
+    limit
+      $3
+  ) as "previewPath",
+  exists (
+    select
+    from
+      "asset_metadata"
+    where
+      "asset_metadata"."assetId" = "asset"."id"
+      and "asset_metadata"."key" = $4
+  ) as "isTelegram",
+  exists (
+    select
+    from
+      "shared_link_asset"
+    where
+      "shared_link_asset"."assetId" = "asset"."id"
+  ) as "isInSharedLink",
+  (
+    select
+      coalesce(json_agg(agg), '[]')
+    from
+      (
+        select
+          "album"."id",
+          (
+            select
+              coalesce(json_agg(agg), '[]')
+            from
+              (
+                select
+                  "album_user"."userId"
+                from
+                  "album_user"
+                where
+                  "album_user"."albumId" = "album"."id"
+              ) as agg
+          ) as "members"
+        from
+          "album_asset"
+          inner join "album" on "album"."id" = "album_asset"."albumId"
+        where
+          "album_asset"."assetId" = "asset"."id"
+          and "album"."deletedAt" is null
+      ) as agg
+  ) as "albums"
+from
+  "asset"
+where
+  "asset"."id" = any ($5::uuid[])
+  and "asset"."deletedAt" is null
